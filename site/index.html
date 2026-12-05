@@ -367,6 +367,7 @@ footer p{margin:0 0 6px;max-width:80ch}
     <p id="dataSource">Data source: county appraisal district rolls.</p>
     <p>Values shown are <strong>appraised values</strong>, not sale prices; Texas does not publish sale prices.</p>
     <p>This is a free self-help tool. You file your own protest. Not legal or appraisal advice.</p>
+    <p>We count visits with Cloudflare Web Analytics, which uses no cookies and does not track individual visitors. Addresses, names and repair details you enter stay in your browser.</p>
   </div>
 </footer>
 
@@ -801,5 +802,7 @@ $('discOther').addEventListener('input', updateProtest);
 <script src="js/pdf-fonts.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/download.js"></script>
+<!-- Cloudflare Web Analytics: cookieless visit counts; no form input is sent. -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3881f586c0fa4b38a9a4416f28150328"}'></script>
 </body>
 </html>
