@@ -673,7 +673,10 @@ function renderEquity(prop, eq) {
   const where = eq.search.method === 'radius' ? 'within ' + eq.search.radius_mi + ' mi' : 'in neighborhood ' + eq.search.nbhd;
   $('equityLabel').textContent = (eq.available ? eq.count + ' most similar homes ' : 'Only ' + eq.comps.length + ' similar homes ') + where +
     ': same property category' + (c.quality ? ', quality grade ' + c.quality : '') + (c.condition ? ', condition ' + c.condition : '') + ', ' +
-    c.sqft_low.toLocaleString() + '–' + c.sqft_high.toLocaleString() + ' sq ft, ' + c.year_basis + ' ' + c.year_low + '–' + c.year_high + '.' +
+    c.sqft_low.toLocaleString() + '–' + c.sqft_high.toLocaleString() + ' sq ft, ' +
+    (c.beds_low != null ? c.beds_low + '–' + c.beds_high + ' bedrooms, ' : '') +
+    (c.baths_low != null ? c.baths_low + '–' + c.baths_high + ' baths (2 half baths = 1 full), ' : '') +
+    c.year_basis + ' ' + c.year_low + '–' + c.year_high + '.' +
     (eq.available ? '' : ' Not enough for an adjusted comparison (' + p.min_comps + ' needed).');
   const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString();
   $('equityTable').innerHTML =

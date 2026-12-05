@@ -5,7 +5,9 @@ median appraised value of a reasonable number of comparable properties
 appropriately adjusted". This module:
 
 1. selects comparable homes near the subject (same property category and,
-   where published, the same quality grade; similar living area and age;
+   where published, the same quality grade and condition; similar living area
+   and age; where published, bedrooms and baths within one of the subject's,
+   counting a half bath as half a bath (two half baths = one full bath);
    widening the search radius until there are enough),
 2. adjusts each comparable's appraised value toward the subject for
    differences in living area, age and land value (the adjustment grid),
@@ -13,8 +15,8 @@ appropriately adjusted". This module:
 
 Every number used and produced is returned, so the letter can show the full
 grid. Inputs are appraisal-district values only; Texas publishes no sale
-prices. Bedrooms and baths are shown but not adjusted: district values are
-driven by living area, which is adjusted.
+prices. Bedrooms and baths narrow the selection but are not adjusted:
+district values are driven by living area, which is adjusted.
 """
 import math
 
@@ -27,6 +29,8 @@ PARAMS = {
     "sqft_band": 0.20,      # comparable living area within ±20%
     "year_band": 10,        # comparable (effective) year built within ±10 years
     "age_rate": 0.005,      # 0.5% of improvement value per year of age difference
+    "beds_band": 1,         # comparable bedrooms within ±1 (when the subject's are published)
+    "baths_band": 1,        # comparable baths within ±1, full + half/2 (when published)
 }
 
 MILES_PER_DEG_LAT = 69.0
@@ -42,6 +46,21 @@ def distance_mi(lat1, lon1, lat2, lon2):
 
 def effective_year(p, use_effective):
     return p.get("eff_year_built") if use_effective else p.get("year_built")
+
+
+def bath_count(p):
+    """Full baths plus half a bath per half bath; None when not published."""
+    if p.get("full_baths") is None:
+        return None
+    return p["full_baths"] + (p.get("half_baths") or 0) / 2
+
+
+def room_ranges(subject, params=PARAMS):
+    """(beds_low, beds_high, baths_low, baths_high); a pair is None when the subject's count is unknown."""
+    beds, baths = subject.get("beds"), bath_count(subject)
+    bb, tb = params.get("beds_band", 1), params.get("baths_band", 1)
+    return ((None, None) if beds is None else (max(beds - bb, 0), beds + bb)) + \
+        ((None, None) if baths is None else (max(baths - tb, 0), baths + tb))
 
 
 def adjust(subject, comp, use_effective, params=PARAMS):
@@ -79,6 +98,13 @@ def _candidates(db, subject, where, params):
         if subject.get(grade):
             sql.append(f"{grade} = ?")
             args.append(subject[grade])
+    beds_low, beds_high, baths_low, baths_high = room_ranges(subject, params)
+    if beds_low is not None:
+        sql.append("beds BETWEEN ? AND ?")
+        args += [beds_low, beds_high]
+    if baths_low is not None:
+        sql.append("full_baths + COALESCE(half_baths, 0) / 2.0 BETWEEN ? AND ?")
+        args += [baths_low, baths_high]
     for clause, values in where:
         sql.append(clause)
         args += values
@@ -118,14 +144,17 @@ def find_equity_comps(db, subject, params=PARAMS):
 
 
 def rank(subject, rows, use_effective):
-    """Most similar first: same neighborhood, then distance, relative size and age."""
+    """Most similar first: same neighborhood, then distance, relative size, age and room counts."""
     year = effective_year(subject, use_effective)
+    beds, baths = subject.get("beds"), bath_count(subject)
 
     def score(r):
         d = r["distance_mi"] or 0
         other_nbhd = 1 if subject.get("nbhd") and r.get("nbhd") != subject["nbhd"] else 0
+        rooms = ((abs(r["beds"] - beds) if beds is not None and r.get("beds") is not None else 0)
+                 + (abs(bath_count(r) - baths) if baths is not None and bath_count(r) is not None else 0)) / 2
         return (other_nbhd + d + abs(r["living_sqft"] - subject["living_sqft"]) / subject["living_sqft"] * 2
-                + abs(effective_year(r, use_effective) - year) / 10)
+                + abs(effective_year(r, use_effective) - year) / 10 + rooms)
     return sorted(rows, key=lambda r: (score(r), r["account"]))
 
 
@@ -142,6 +171,7 @@ def analyze(db, subject, params=PARAMS):
     if s["_use_effective"]:
         rows = [r for r in rows if r.get("eff_year_built")]
     comps = rank(s, rows, s["_use_effective"])[: params["max_comps"]]
+    beds_low, beds_high, baths_low, baths_high = room_ranges(s, params)
     for c in comps:
         c.update(adjust(s, c, s["_use_effective"], params))
     out = {
@@ -157,6 +187,8 @@ def analyze(db, subject, params=PARAMS):
             "year_basis": "effective year built" if s["_use_effective"] else "year built",
             "year_low": effective_year(s, s["_use_effective"]) - params["year_band"],
             "year_high": effective_year(s, s["_use_effective"]) + params["year_band"],
+            "beds_low": beds_low, "beds_high": beds_high,
+            "baths_low": baths_low, "baths_high": baths_high,
         },
         "candidates_found": len(rows),
         "comps": comps,

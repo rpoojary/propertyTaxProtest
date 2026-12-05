@@ -54,6 +54,16 @@ def opinion_of_value(subject, equity, sets, repair_total):
     return {"base": base, "basis": basis, "requested": requested, "reduction": subject["appraised_val"] - requested}
 
 
+def rooms_text(cr):
+    """', 3–5 bedrooms, 3–5 baths (...)' from equity criteria; '' when not published. Mirrors engine.js."""
+    out = ""
+    if cr.get("beds_low") is not None:
+        out += f", {cr['beds_low']}–{cr['beds_high']} bedrooms"
+    if cr.get("baths_low") is not None:
+        out += f", {cr['baths_low']:g}–{cr['baths_high']:g} baths (two half baths counted as one full bath)"
+    return out
+
+
 def build(cfg, subject, equity, sets, owner, today=None):
     """Letter content as renderer-neutral blocks (static/js/engine.js builds the same list).
 
@@ -145,11 +155,11 @@ def build(cfg, subject, equity, sets, owner, today=None):
             {"t": "h2", "text": f"Evidence {n}: Comparable properties, appropriately adjusted"},
             p(f"I selected the {eq['count']} most similar properties {where} in the same property category"
               + (f" and the same {grades}" if grades else "")
-              + f", with {cr['sqft_low']:,}–{cr['sqft_high']:,} sq ft of living area and {cr['year_basis']} between "
-              f"{cr['year_low']} and {cr['year_high']}. Each comparable's appraised value is adjusted to my "
-              "property: living area at the comparable's own improvement value per square foot; age at "
-              f"{prm['age_rate'] * 100:.1f}% of its improvement value per year of difference; land by the "
-              "difference in appraised land value."),
+              + f", with {cr['sqft_low']:,}–{cr['sqft_high']:,} sq ft of living area{rooms_text(cr)} and "
+              f"{cr['year_basis']} between {cr['year_low']} and {cr['year_high']}. Each comparable's appraised "
+              "value is adjusted to my property: living area at the comparable's own improvement value per "
+              f"square foot; age at {prm['age_rate'] * 100:.1f}% of its improvement value per year of difference; "
+              "land by the difference in appraised land value."),
             {"t": "table", "rows": rows, "widths": [1.55, 0.45, 0.5, 0.4, 0.75, 0.7, 0.65, 0.7, 0.75],
              "highlight": [1, len(rows) - 1]},
             p(f"The median of the {eq['count']} adjusted values is ", (money(eq["median_adjusted"]), True),
@@ -162,7 +172,7 @@ def build(cfg, subject, equity, sets, owner, today=None):
                 p(("Number:", True), f" uses {eq['count']} properties {where}."),
                 p(("Comparability:", True), " each is in the same property category"
                   + (f" and the same {grades}" if grades else "")
-                  + f" as mine, with {cr['sqft_low']:,}–{cr['sqft_high']:,} sq ft of living area and "
+                  + f" as mine, with {cr['sqft_low']:,}–{cr['sqft_high']:,} sq ft of living area{rooms_text(cr)} and "
                   f"{cr['year_basis']} between {cr['year_low']} and {cr['year_high']}."),
                 p(("Adjustments:", True), " each value is adjusted for differences in living area, age and land "
                   "(the Size adj., Age adj. and Land adj. columns above), using the district's own appraised "
