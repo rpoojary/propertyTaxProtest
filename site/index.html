@@ -529,7 +529,9 @@ let _engineReady = null;
 
 // Static data root written by pipeline/export_static.py.
 function fetchJSON(path) {
-  return fetch('data/' + path).then(r => { if (!r.ok) throw new Error('Could not load ' + path); return r.json(); });
+  // Data shards may be cached for a day (site/_headers), but the county list is
+  // always revalidated so a county added back by a refresh shows up right away.
+  return fetch('data/' + path, path === 'counties.json' ? {cache: 'no-cache'} : undefined).then(r => { if (!r.ok) throw new Error('Could not load ' + path); return r.json(); });
 }
 let _compsData = null;
 let _equity = null;
