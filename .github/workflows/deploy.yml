@@ -2,7 +2,14 @@ name: Deploy static site
 
 # Downloads the county exports, builds the county DBs, exports site/data and
 # publishes site/ as a Cloudflare Worker with static assets (wrangler.jsonc).
-# Runs monthly and on demand.
+# Two modes:
+#   full refresh  monthly, or "Run workflow" with "Download fresh county data"
+#                 ticked: downloads and rebuilds everything, then saves site/data
+#                 as the "site-data" artifact (kept 90 days).
+#   site only     a push to main that changes the site, or "Run workflow" with
+#                 the box unticked: reuses the newest "site-data" artifact, so
+#                 a design change goes live in about a minute. Falls back to a
+#                 full refresh when no artifact exists.
 #
 # One-time setup (repository Settings -> Secrets and variables -> Actions):
 #   secrets   CLOUDFLARE_API_TOKEN   token with "Account > Workers Scripts: Edit"
@@ -11,7 +18,18 @@ name: Deploy static site
 # https://<name>.<account-subdomain>.workers.dev.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "wrangler.jsonc"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
+    inputs:
+      refresh_data:
+        description: "Download fresh county data (slow). Untick to redeploy the site with the last data."
+        type: boolean
+        default: true
   schedule:
     - cron: "17 9 2 * *"  # 09:17 UTC on the 2nd of each month
 
@@ -23,10 +41,26 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read  # to find and download the last site-data artifact
     env:
       HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Reuse the last county data (site-only deploys)
+        id: reuse
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.refresh_data)
+        run: |
+          run_id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=site-data&per_page=20" \
+            --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty')
+          if [ -n "$run_id" ] && gh run download "$run_id" --repo "${{ github.repository }}" -n site-data -D site/data; then
+            echo "Reusing county data from run $run_id"
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No saved county data found; doing a full refresh"
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -35,10 +69,12 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check . && pytest -q
       - name: Download county data
+        if: steps.reuse.outputs.hit != 'true'
         # A county whose files fail to download is skipped by the next step;
         # the others still publish.
         run: python scripts/fetch_data.py || echo "::warning::Some county downloads failed; see the log above"
       - name: Build county databases
+        if: steps.reuse.outputs.hit != 'true'
         run: |
           built=0
           for c in dallas collin tarrant denton; do
@@ -51,7 +87,16 @@ jobs:
           done
           test "$built" -gt 0
       - name: Export static data
+        if: steps.reuse.outputs.hit != 'true'
         run: python pipeline/export_static.py
+      - name: Save county data for site-only deploys
+        if: steps.reuse.outputs.hit != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-data
+          path: site/data
+          retention-days: 90
+          compression-level: 6
       - name: Check Cloudflare static asset limits (20,000 files, 25 MiB each)
         run: |
           files=$(find site -type f | wc -l); echo "files: $files"
