@@ -2,6 +2,12 @@
 
     python pipeline/export_static.py                 # all built counties -> site/data/
     python pipeline/export_static.py dallas --out /tmp/site-data
+    python pipeline/export_static.py --keep-from /tmp/prev-data
+
+--keep-from copies in a previous export of any county that was not built this
+time (for example, when its appraisal district's download failed), so a
+failed refresh leaves that county's last good data on the site instead of
+dropping it.
 
 Layout per county (site/data/<county>/):
   meta.json            county settings, field list, area index (bbox and size
@@ -130,13 +136,27 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("counties", nargs="*")
     p.add_argument("--out", default=os.path.join(ROOT, "site", "data"))
+    p.add_argument("--keep-from", metavar="DIR",
+                   help="previous site/data to take counties from when they were not built now")
     args = p.parse_args(argv)
     counties = load_counties()
     chosen = args.counties or [c for c, cfg in counties.items() if os.path.exists(cfg["db"])]
-    listing = []
     for cid in chosen:
         export_county(counties[cid], os.path.join(args.out, cid))
-        listing.append({k: counties[cid][k] for k in PUBLIC} | {"id": cid})
+    kept = []
+    if args.keep_from:
+        for cid in counties:
+            prev = os.path.join(args.keep_from, cid)
+            if cid in chosen or not os.path.exists(os.path.join(prev, "meta.json")):
+                continue
+            dest = os.path.join(args.out, cid)
+            if os.path.exists(dest):
+                shutil.rmtree(dest)
+            shutil.copytree(prev, dest)
+            kept.append(cid)
+            print(f"{cid}: not built this time; kept the previous export")
+    listing = [{k: cfg[k] for k in PUBLIC} | {"id": cid}
+               for cid, cfg in counties.items() if cid in chosen or cid in kept]
     write_json(os.path.join(args.out, "counties.json"), listing)
 
 
