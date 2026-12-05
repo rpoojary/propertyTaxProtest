@@ -2,278 +2,380 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Property Tax Protest Helper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas Property Tax Protest Helper</title>
+<meta name="description" content="Free tool: compare your Texas home's appraised value with similar homes nearby and download a protest letter built from the appraisal district's own numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
-.header { background: linear-gradient(135deg, #1a365d, #2563eb); color: white; padding: 32px 20px; text-align: center; }
-.header h1 { font-size: 28px; margin-bottom: 8px; }
-.header p { opacity: 0.85; font-size: 15px; }
-.container { max-width: 960px; margin: 0 auto; padding: 20px; }
-.search-box { background: white; border-radius: 12px; padding: 24px; margin: -30px auto 20px; max-width: 700px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); position: relative; z-index: 1; }
-.search-box input { width: 100%; padding: 14px 18px; font-size: 17px; border: 2px solid #ddd; border-radius: 8px; outline: none; transition: border 0.2s; }
-.search-box input:focus { border-color: #2563eb; }
-.search-box label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; font-size: 14px; }
-.search-hint { font-size: 12px; color: #999; margin-top: 6px; }
-.results { background: white; border-radius: 8px; margin-top: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); max-height: 300px; overflow-y: auto; display: none; }
-.results .item { padding: 12px 18px; cursor: pointer; border-bottom: 1px solid #f0f0f0; transition: background 0.15s; }
-.results .item:hover { background: #f0f7ff; }
-.results .item .addr { font-weight: 600; }
-.results .item .detail { font-size: 13px; color: #777; margin-top: 2px; }
-.card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); display: none; }
-.card h2 { font-size: 20px; margin-bottom: 16px; color: #1a365d; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
-.card h3 { font-size: 16px; margin: 20px 0 10px; color: #374151; }
-.prop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.prop-item { background: #f8fafc; border-radius: 8px; padding: 12px; text-align: center; }
-.prop-item .label { font-size: 11px; text-transform: uppercase; color: #888; letter-spacing: 0.5px; }
-.prop-item .value { font-size: 22px; font-weight: 700; color: #1a365d; margin-top: 4px; }
-.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
-.badge.yes { background: #d1fae5; color: #065f46; }
-.badge.no { background: #fee2e2; color: #991b1b; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
-th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #eee; }
-th { background: #f8fafc; font-weight: 600; color: #555; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; position: sticky; top: 0; }
-tr:hover { background: #f8fafc; }
-.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
-.stat { background: #f0f7ff; border-radius: 8px; padding: 10px; text-align: center; }
-.stat .label { font-size: 11px; color: #666; }
-.stat .val { font-size: 18px; font-weight: 700; color: #1a365d; }
-.protest-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin-top: 20px; display: none; }
-.protest-box h3 { color: #92400e; margin-bottom: 12px; }
-.protest-val { font-size: 32px; font-weight: 800; color: #059669; }
-.protest-savings { font-size: 16px; color: #dc2626; margin-top: 4px; }
-.protest-breakdown { margin-top: 12px; font-size: 13px; color: #555; }
-.protest-breakdown .line { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dotted #ddd; }
-.protest-breakdown .line.total { font-weight: 700; border-bottom: 2px solid #333; color: #059669; }
+/* VOICE  clear and civic, like a newspaper graphics desk explaining one number.
+   IDEA   a precision value scale: your home is the pointer, similar homes are the ticks.
+   PICTURE the live value scale (comparables as dots, median line, your appraisal as the pointer).
+   COLOUR aluminium and black, one orange pointer; the same at night on near-black.
+   TYPE   Geist throughout. LAYOUT results left, a sticky "your protest" panel right. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e9eaec,#141517);--panel:light-dark(#fff,#1c1e21);--ink:light-dark(#111214,#eef0f2);
+  --muted:light-dark(#5b6068,#9aa0a8);--line:light-dark(#d3d6da,#2e3136);--soft:light-dark(#f4f5f6,#23262a);
+  --accent:#ff4f00;--accent-ink:light-dark(#c23c00,#ff8a52);--accent-soft:light-dark(#fff0e8,#3a2216);
+  --hero:#111214;--hero-ink:#f2f3f5;--hero-muted:#a7adb5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Top bar and hero */
+.hero{background:var(--hero);color:var(--hero-ink)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
+.brand svg{flex:none}
+.deadline{font-size:14px;color:var(--hero-muted)}
+.deadline b{color:var(--hero-ink);font-weight:600}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(24px,5vw,64px) clamp(32px,5vw,72px)}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance;font-weight:700}
+.lede{font-size:17px;color:var(--hero-muted);max-width:56ch;margin:0 0 28px}
+.finder{background:#1d1f22;border:1px solid #2e3136;border-radius:14px;padding:16px;position:relative}
+.finder-row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:10px}
+.field{position:relative}
+.finder select,.finder input{width:100%;height:52px;border-radius:10px;border:1px solid #3a3e44;background:#111214;color:#fff;font-size:16px;padding:0 14px}
+.finder input{padding-left:44px}
+.finder .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--hero-muted);pointer-events:none}
+.hint{font-size:13px;color:var(--hero-muted);margin:10px 2px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.results{position:absolute;left:16px;right:16px;top:calc(100% - 8px);background:var(--panel);color:var(--ink);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.35);max-height:340px;overflow:auto;display:none;z-index:20}
+.results .item{padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+.results .item:last-child{border-bottom:0}
+.results .item:hover,.results .item:focus{background:var(--soft);outline:none}
+.results .addr{font-weight:600}
+.results .detail{font-size:13px;color:var(--muted);margin-top:2px}
+.hero-fig svg{width:100%;height:auto;display:block}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#2e3136;border-top:1px solid #2e3136}
+.step{background:var(--hero);padding:22px max(2vw,16px) 26px}
+.step b{display:block;font-size:16px;margin-bottom:4px}
+.step span{font-size:14px;color:var(--hero-muted)}
+body.has-result .hero-fig,body.has-result .steps,body.has-result .lede{display:none}
+body.has-result .hero-in{grid-template-columns:1fr;padding-block:8px 28px}
+body.has-result h1{font-size:clamp(24px,3vw,32px)}
+
+/* Results layout */
+.layout{display:none;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"a s" "r s";gap:20px 28px;padding-block:28px 64px}
+body.has-result .layout{display:grid}
+.col-a{grid-area:a;display:grid;gap:20px}
+.col-r{grid-area:r;display:grid;gap:20px;align-content:start}
+.aside{grid-area:s;align-self:start;position:sticky;top:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.panel h2{font-size:22px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.panel h3{font-size:16px;margin:22px 0 8px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.loading{display:none;text-align:center;padding:48px 16px;color:var(--muted)}
+.spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Property */
+.addr-title{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px;letter-spacing:-.015em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);text-decoration:none}
+.chip.yes{background:light-dark(#e7f4ec,#16301f);border-color:light-dark(#b9dfc7,#285c3a)}
+a.chip:hover{border-color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.fact{padding:14px 12px 4px 0;border-bottom:1px solid var(--line)}
+.fact .k{font-size:13px;color:var(--muted)}
+.fact .v{font-size:20px;font-weight:600;margin-top:2px}
+.fact.big .v{font-size:28px;letter-spacing:-.01em}
+.fact .delta{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+
+/* Finding and chart */
+.finding h2{font-size:clamp(24px,3vw,34px);line-height:1.1;margin-bottom:10px}
+.finding.over h2 em{font-style:normal;color:var(--accent-ink)}
+.fig{position:relative;height:230px;margin:18px 0 6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend .ln{width:14px;height:0;border-radius:0;border-top:2px dashed var(--ink)}
+
+/* Stats and tables */
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:4px 0 14px}
+.stats .stat .label{font-size:13px;color:var(--muted)}
+.stats .stat .val{font-size:20px;font-weight:600}
+.stats .stat .val.up{color:var(--accent-ink)}
+.scroll{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--soft);font-weight:600;font-size:13px;color:var(--muted);z-index:1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.you td{background:var(--accent-soft);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+details.more{margin-top:12px}
+details.more summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
+
+/* Condition and repairs */
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.disc-row label{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px;min-height:44px}
+.disc-row label:has(input:checked){border-color:var(--ink);background:var(--soft)}
+.disc-row input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+textarea,.repair-row input,#ownerName{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;font-size:16px}
+.repair-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.repair-row button{border:1px solid var(--line);background:var(--soft);border-radius:10px;cursor:pointer;height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;min-height:52px;font-size:16px}
+.btn.primary:hover{filter:brightness(1.06)}
+.total-line{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+
+/* Protest panel */
+.aside .panel{border-color:var(--ink)}
+.kicker{font-size:14px;color:var(--muted);margin:0 0 4px}
+.protest-val{font-size:clamp(36px,4vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.protest-savings{display:inline-block;margin:8px 0 16px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-weight:600;font-size:14px}
+.protest-breakdown{font-size:14px;margin-bottom:12px}
+.protest-breakdown .line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.protest-breakdown .line.total{font-weight:700;border-bottom:2px solid var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.no-case h2{font-size:20px}
+.checklist{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.checklist li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:15px}
+.checklist .dot{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-size:13px;font-weight:700}
+
+/* Mobile bar */
+.mbar{display:none}
+footer{border-top:1px solid var(--line);padding-block:28px 96px;color:var(--muted);font-size:14px}
+footer p{margin:0 0 6px;max-width:80ch}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "s" "r"}
+  .aside{position:static}
+  .hero-in{grid-template-columns:1fr}
+  .hero-fig{max-width:560px}
+  body.has-result .mbar.on{display:flex}
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.12)}
+  .mbar .btn{border-color:var(--accent);background:var(--accent);color:#fff}
+}
+@media(max-width:600px){
+  .finder-row{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .checks{grid-template-columns:1fr}
+  table{font-size:13px}
+  .fig{height:210px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="header">
-  <h1>🏠 Property Tax Protest Helper</h1>
-  <p>Compare your appraised value with similar properties and draft your own protest</p>
-</div>
-<div class="container">
-  <div class="search-box">
-    <label for="countySelect">County</label>
-    <select id="countySelect" style="width:100%;padding:10px;font-size:15px;border:2px solid #ddd;border-radius:8px;margin-bottom:12px"></select>
-    <label for="searchInput">Search your property</label>
-    <input type="text" id="searchInput" placeholder="Enter address (e.g. 404 Vine St) or account number" autocomplete="off">
-    <div class="search-hint">Type at least 3 characters to search</div>
-    <div class="results" id="searchResults"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 1112 0c0 5.4-6 11-6 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="hero">
+  <div class="wrap topbar">
+    <a class="brand" href="./">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ff4f00"/><path d="M6 19h16M9 19v-3M12 19v-5M15 19v-3M18 19v-4" stroke="#111214" stroke-width="2" stroke-linecap="round"/><path d="M14 6l3 4h-6z" fill="#111214"/></svg>
+      <span>Texas Property Tax Protest Helper</span>
+    </a>
+    <div class="deadline">Protest deadline: <b>May 15</b> or 30 days after your notice</div>
   </div>
-  <div class="loading" id="loading" style="text-align:center;padding:40px;color:#999;display:none">
-    <div style="display:inline-block;width:30px;height:30px;border:3px solid #ddd;border-top-color:#2563eb;border-radius:50%;animation:spin 0.8s linear infinite"></div>
-    <p style="margin-top:12px">Finding your property and comparable properties...</p>
-  </div>
-  <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
-
-  <!-- Property Card -->
-  <div class="card" id="propertyCard">
-    <h2 id="propAddress">—</h2>
-    <div style="margin-bottom:12px">
-      <span>Account: <strong id="propAccount">—</strong></span>
-      <span style="margin-left:16px">Homestead: <span id="propHomestead" class="badge">—</span></span>
-      <a id="propMap" target="_blank" rel="noopener" style="margin-left:16px;display:none">View on map</a>
+  <div class="wrap hero-in">
+    <div>
+      <h1>Is your home appraised higher than similar homes nearby?</h1>
+      <p class="lede">Look up your property, see how its appraisal compares with similar homes the same district valued, and download a protest letter built from the district's own numbers. Free, and nothing you type leaves your browser.</p>
+      <form class="finder" id="finder" autocomplete="off">
+        <div class="finder-row">
+          <div class="field"><label class="sr" for="countySelect">County</label><select id="countySelect"></select></div>
+          <div class="field">
+            <label class="sr" for="searchInput">Address or account number</label>
+            <svg class="icon" width="20" height="20"><use href="#i-search"/></svg>
+            <input type="text" id="searchInput" placeholder="Street address or account number" autocomplete="off" inputmode="search">
+          </div>
+        </div>
+        <p class="hint" id="searchHint">Type at least 3 characters, for example 4218 Maple Ridge.</p>
+        <div class="results" id="searchResults" role="listbox"></div>
+      </form>
     </div>
-    <div class="prop-grid">
-      <div class="prop-item"><div class="label">Appraised Value</div><div class="value" id="propValue">—</div></div>
-      <div class="prop-item"><div class="label">Bedrooms</div><div class="value" id="propBeds">—</div></div>
-      <div class="prop-item"><div class="label">Bathrooms</div><div class="value" id="propBaths">—</div></div>
-      <div class="prop-item"><div class="label">Living SqFt</div><div class="value" id="propSqft">—</div></div>
-      <div class="prop-item"><div class="label">Lot SqFt</div><div class="value" id="propLot">—</div></div>
-      <div class="prop-item"><div class="label">Year Built</div><div class="value" id="propYear">—</div></div>
-      <div class="prop-item"><div class="label">$/SqFt</div><div class="value" id="propPpsf">—</div></div>
-      <div class="prop-item" id="priorItem" style="display:none"><div class="label" id="priorLabel">Prior-Year Market</div><div class="value" id="propPrior" style="font-size:17px">—</div></div>
-      <div class="prop-item"><div class="label">Deed Date</div><div class="value" id="propSold" style="font-size:15px">—</div></div>
-    </div>
-  </div>
-
-  <!-- Equity analysis (§42.26(a)(3)) -->
-  <div class="card" id="equityCard">
-    <h2>⚖️ Comparable Homes, Adjusted to Yours</h2>
-    <p id="equityLabel" style="color:#777;font-size:13px;margin-bottom:10px"></p>
-    <div class="stats-row" id="equityStats"></div>
-    <div style="max-height:420px;overflow:auto">
-      <table><thead><tr><th>Address</th><th>Miles</th><th>SqFt</th><th>Year</th><th>Appraised</th><th>Size adj.</th><th>Age adj.</th><th>Land adj.</th><th>Adjusted</th></tr></thead><tbody id="equityTable"></tbody></table>
-    </div>
-    <p id="equityMethod" style="color:#777;font-size:12px;margin-top:8px"></p>
-  </div>
-
-  <!-- Property Disclosures -->
-  <div class="card" id="disclosureCard" style="display:none">
-    <h2>📋 Property Disclosures &amp; Adjustments</h2>
-    <p style="color:#777;font-size:13px;margin-bottom:16px">Document property-specific issues that affect value. Repair costs with estimates are deducted from the recommended protest value.</p>
-
-    <h3>🏚️ Age &amp; Condition Concerns</h3>
-    <div style="margin-bottom:16px">
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="age" value="Roof nearing end of life (15+ years)"> Roof nearing end of life (15+ years)</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="age" value="HVAC system needs replacement"> HVAC system needs replacement</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="age" value="Foundation issues (cracks, settling)"> Foundation issues (cracks, settling)</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="age" value="Plumbing needs significant repair"> Plumbing needs significant repair</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="age" value="Electrical system outdated"> Electrical system outdated</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="age" value="Windows need replacement"> Windows need replacement</label>
-      </div>
-    </div>
-
-    <h3>🔧 Ongoing Maintenance / Repairs Needed</h3>
-    <div style="margin-bottom:16px">
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="maint" value="Water damage / mold remediation needed"> Water damage / mold remediation needed</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="maint" value="Fence damaged or missing"> Fence damaged or missing</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="maint" value="Driveway / walkway deterioration"> Driveway / walkway deterioration</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="maint" value="Pest / termite damage"> Pest / termite damage</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="maint" value="Pool/spa needs repair"> Pool/spa needs repair</label>
-      </div>
-    </div>
-
-    <h3>🏗️ External Factors</h3>
-    <div style="margin-bottom:16px">
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="ext" value="Data center construction nearby"> Data center construction nearby</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="ext" value="Commercial development adjacent to property"> Commercial development adjacent to property</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="ext" value="Highway / road noise"> Highway / road noise</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="ext" value="Power lines / utility easement on property"> Power lines / utility easement on property</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="ext" value="Flood zone / drainage issues"> Flood zone / drainage issues</label>
-      </div>
-      <div class="disc-row">
-        <label><input type="checkbox" class="disc-check" data-cat="ext" value="Increased traffic from nearby development"> Increased traffic from nearby development</label>
-      </div>
-    </div>
-
-    <div style="margin-top:8px">
-      <label style="font-size:13px;color:#555">Other (describe):</label>
-      <textarea id="discOther" rows="2" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:13px;margin-top:4px;resize:vertical" placeholder="Describe any other issues affecting property value..."></textarea>
-    </div>
-
-    <h3 style="margin-top:24px">💰 Verified Repair Costs</h3>
-    <p style="color:#777;font-size:12px;margin-bottom:10px">Enter documented repair estimates. These amounts will be deducted from the median market price in your protest recommendation.</p>
-    <div id="repairList"></div>
-    <button onclick="addRepairRow()" style="margin-top:8px;padding:8px 16px;background:#2563eb;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px">+ Add Repair Cost</button>
-
-    <div style="margin-top:16px;padding-top:12px;border-top:1px solid #eee">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span style="font-weight:600;color:#555">Total Repair Deductions:</span>
-        <span style="font-size:22px;font-weight:800;color:#dc2626" id="totalRepairs">$0</span>
-      </div>
+    <div class="hero-fig" aria-hidden="true">
+      <svg viewBox="0 0 560 300">
+        <rect x="0" y="0" width="560" height="300" rx="18" fill="#1d1f22"/>
+        <text x="28" y="44" fill="#a7adb5" font-size="14">Similar homes nearby, adjusted to match yours</text>
+        <line x1="28" y1="200" x2="532" y2="200" stroke="#3a3e44" stroke-width="2"/>
+        <g stroke="#3a3e44" stroke-width="2"><line x1="28" y1="200" x2="28" y2="212"/><line x1="154" y1="200" x2="154" y2="212"/><line x1="280" y1="200" x2="280" y2="212"/><line x1="406" y1="200" x2="406" y2="212"/><line x1="532" y1="200" x2="532" y2="212"/></g>
+        <g fill="#c9ced4">
+          <circle cx="92" cy="186" r="8"/><circle cx="128" cy="186" r="8"/><circle cx="150" cy="186" r="8"/><circle cx="150" cy="166" r="8"/><circle cx="182" cy="186" r="8"/><circle cx="200" cy="166" r="8"/><circle cx="214" cy="186" r="8"/><circle cx="236" cy="186" r="8"/><circle cx="236" cy="166" r="8"/><circle cx="236" cy="146" r="8"/><circle cx="262" cy="186" r="8"/><circle cx="270" cy="166" r="8"/><circle cx="296" cy="186" r="8"/><circle cx="322" cy="186" r="8"/><circle cx="356" cy="186" r="8"/>
+        </g>
+        <rect x="236" y="96" width="196" height="104" fill="#ff4f00" opacity=".14"/>
+        <line x1="236" y1="84" x2="236" y2="200" stroke="#f2f3f5" stroke-width="2" stroke-dasharray="5 5"/>
+        <text x="228" y="78" fill="#f2f3f5" font-size="14" text-anchor="end">Median of similar homes</text>
+        <line x1="432" y1="96" x2="432" y2="200" stroke="#ff4f00" stroke-width="3"/>
+        <path d="M432 214l-11 18h22z" fill="#ff4f00"/>
+        <text x="432" y="256" fill="#ff8a52" font-size="15" font-weight="600" text-anchor="middle">Your appraisal</text>
+        <text x="334" y="124" fill="#ff8a52" font-size="14" text-anchor="middle">the gap you protest</text>
+      </svg>
     </div>
   </div>
+  <div class="steps">
+    <div class="step"><b>Find your home</b><span>From the county appraisal district's own records.</span></div>
+    <div class="step"><b>See how it compares</b><span>Similar homes, adjusted for size, age and land, as Texas law describes.</span></div>
+    <div class="step"><b>Download your letter</b><span>A ready-to-sign PDF with the evidence attached. You file it yourself.</span></div>
+  </div>
+</header>
 
-  <!-- Neighborhood Comps -->
-  <div class="card" id="nbhdCard">
-    <h2>📍 Neighborhood — Recently Sold Properties (Appraised Value)</h2>
-    <p id="nbhdLabel" style="color:#777;font-size:13px;margin-bottom:10px"></p>
-    <div class="stats-row" id="nbhdStats"></div>
-    <div style="max-height:350px;overflow-y:auto">
-      <table><thead><tr><th>Address</th><th>Deed Date</th><th>Appraised</th><th>Bed</th><th>Bath</th><th>SqFt</th><th>Lot</th><th>Year</th><th>$/SF</th></tr></thead><tbody id="nbhdTable"></tbody></table>
-    </div>
+<div class="loading" id="loading"><span class="spinner"></span><p>Finding your property and similar homes…</p></div>
+
+<main class="wrap layout" id="results">
+  <div class="col-a">
+    <section class="panel" id="propertyCard">
+      <h2 class="addr-title" id="propAddress">—</h2>
+      <div class="chips">
+        <span class="chip">Account <strong id="propAccount">—</strong></span>
+        <span class="chip" id="propHomestead">—</span>
+        <a class="chip" id="propMap" target="_blank" rel="noopener" style="display:none"><svg width="14" height="14"><use href="#i-pin"/></svg>View on map</a>
+      </div>
+      <div class="facts">
+        <div class="fact big"><div class="k" id="valueLabel">Appraised value</div><div class="v num" id="propValue">—</div></div>
+        <div class="fact"><div class="k">Living area</div><div class="v num"><span id="propSqft">—</span> <small>sq ft</small></div></div>
+        <div class="fact"><div class="k">Beds / baths</div><div class="v num"><span id="propBeds">—</span> / <span id="propBaths">—</span></div></div>
+        <div class="fact"><div class="k">Year built</div><div class="v num" id="propYear">—</div></div>
+        <div class="fact"><div class="k">Value per sq ft</div><div class="v num" id="propPpsf">—</div></div>
+        <div class="fact"><div class="k">Lot</div><div class="v num"><span id="propLot">—</span> <small>sq ft</small></div></div>
+        <div class="fact" id="priorItem" style="display:none"><div class="k" id="priorLabel">Prior-year market value</div><div class="v num" id="propPrior">—</div></div>
+        <div class="fact"><div class="k">Last deed recorded</div><div class="v num" id="propSold">—</div></div>
+      </div>
+    </section>
+
+    <section class="panel finding" id="findingCard">
+      <h2 id="findingTitle">—</h2>
+      <p class="sub" id="findingText"></p>
+      <div class="fig" id="valueFig"><svg id="valueSvg" role="img" aria-label=""></svg></div>
+      <div class="legend" id="valueLegend"></div>
+    </section>
+
+    <section class="panel" id="equityCard">
+      <h2>Similar homes, adjusted to yours</h2>
+      <p class="sub" id="equityLabel"></p>
+      <div class="stats" id="equityStats"></div>
+      <div class="scroll">
+        <table><thead><tr><th>Address</th><th class="n">Miles</th><th class="n">Sq ft</th><th class="n">Year</th><th class="n">Appraised</th><th class="n">Size adj.</th><th class="n">Age adj.</th><th class="n">Land adj.</th><th class="n">Adjusted</th></tr></thead><tbody id="equityTable"></tbody></table>
+      </div>
+      <p class="note" id="equityMethod"></p>
+    </section>
   </div>
 
-  <!-- Zip Comps -->
-  <div class="card" id="zipCard">
-    <h2>📊 ZIP Code — Similar Recently Sold Properties (Appraised Value)</h2>
-    <p id="zipLabel" style="color:#777;font-size:13px;margin-bottom:10px"></p>
-    <div class="stats-row" id="zipStats"></div>
-    <div style="max-height:400px;overflow-y:auto">
-      <table><thead><tr><th>Address</th><th>Deed Date</th><th>Appraised</th><th>Bed</th><th>Bath</th><th>SqFt</th><th>Lot</th><th>Year</th><th>$/SF</th></tr></thead><tbody id="zipTable"></tbody></table>
+  <aside class="aside" id="protestBox">
+    <div class="panel" id="protestYes">
+      <p class="kicker">Your suggested opinion of value</p>
+      <div class="protest-val num" id="protestValue">—</div>
+      <div class="protest-savings" id="protestSavings">—</div>
+      <div class="protest-breakdown" id="protestBreakdown"></div>
+      <p class="small" id="protestExplain"></p>
+      <div id="protestDisclosures" style="display:none">
+        <p class="small" style="margin:10px 0 4px;color:var(--ink);font-weight:600">Condition issues you noted</p>
+        <ul id="protestDiscList" class="small" style="margin:0 0 0 18px;padding:0"></ul>
+      </div>
+      <label for="ownerName" class="small" style="display:block;margin:16px 0 6px">Your name, printed on the letter (never stored or sent)</label>
+      <input type="text" id="ownerName" autocomplete="name">
+      <button class="btn primary" id="downloadBtn" type="button" onclick="downloadProtest()" style="margin-top:14px"><svg width="20" height="20"><use href="#i-down"/></svg>Download protest letter (PDF)</button>
+      <p id="downloadMsg" class="small" style="margin:8px 0 0;text-align:center">Sign it, attach any repair estimates, and file it with your appraisal district.</p>
     </div>
+    <div class="panel no-case" id="protestNo" style="display:none">
+      <h2>No reduction to ask for yet</h2>
+      <p class="sub" style="margin:0">Compared with similar homes, the district's numbers do not support a lower value, so no letter is offered. If your home has problems the district doesn't know about, add them and your repair estimates below; the suggested value updates as you type.</p>
+    </div>
+  </aside>
+
+  <div class="col-r">
+    <section class="panel" id="disclosureCard">
+      <h2>Your home's condition</h2>
+      <p class="sub">The district rarely inspects inside. Tick anything that lowers your home's value, and enter repair estimates you can document; they come off your suggested value and go into the letter.</p>
+      <h3 style="margin-top:4px">Age and condition</h3>
+      <div class="checks">
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="age" value="Roof nearing end of life (15+ years)">Roof nearing end of life (15+ years)</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="age" value="HVAC system needs replacement">HVAC system needs replacement</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="age" value="Foundation issues (cracks, settling)">Foundation issues (cracks, settling)</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="age" value="Plumbing needs significant repair">Plumbing needs significant repair</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="age" value="Electrical system outdated">Electrical system outdated</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="age" value="Windows need replacement">Windows need replacement</label></div>
+      </div>
+      <h3>Repairs needed</h3>
+      <div class="checks">
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="maint" value="Water damage / mold remediation needed">Water damage or mold remediation needed</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="maint" value="Fence damaged or missing">Fence damaged or missing</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="maint" value="Driveway / walkway deterioration">Driveway or walkway deterioration</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="maint" value="Pest / termite damage">Pest or termite damage</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="maint" value="Pool/spa needs repair">Pool or spa needs repair</label></div>
+      </div>
+      <h3>Outside the property</h3>
+      <div class="checks">
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="ext" value="Data center construction nearby">Data center construction nearby</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="ext" value="Commercial development adjacent to property">Commercial development next door</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="ext" value="Highway / road noise">Highway or road noise</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="ext" value="Power lines / utility easement on property">Power lines or utility easement</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="ext" value="Flood zone / drainage issues">Flood zone or drainage issues</label></div>
+        <div class="disc-row"><label><input type="checkbox" class="disc-check" data-cat="ext" value="Increased traffic from nearby development">More traffic from nearby development</label></div>
+      </div>
+      <label for="discOther" class="small" style="display:block;margin:16px 0 6px">Anything else (describe)</label>
+      <textarea id="discOther" rows="2" placeholder="For example: cracked slab in the garage"></textarea>
+      <h3>Repair estimates</h3>
+      <div id="repairList"></div>
+      <button class="btn" type="button" onclick="addRepairRow()">+ Add a repair estimate</button>
+      <div class="total-line"><span>Total repair deductions</span><strong class="num" id="totalRepairs" style="font-size:22px">$0</strong></div>
+    </section>
+
+    <section class="panel" id="nbhdCard">
+      <h2>Recently transferred homes in your neighborhood</h2>
+      <p class="sub" id="nbhdLabel"></p>
+      <div class="stats" id="nbhdStats"></div>
+      <details class="more"><summary>Show the homes</summary>
+        <div class="scroll"><table><thead><tr><th>Address</th><th>Deed date</th><th class="n">Appraised</th><th class="n">Bed</th><th class="n">Bath</th><th class="n">Sq ft</th><th class="n">Lot</th><th class="n">Year</th><th class="n">$/sq ft</th></tr></thead><tbody id="nbhdTable"></tbody></table></div>
+      </details>
+    </section>
+
+    <section class="panel" id="zipCard">
+      <h2>Similar recently transferred homes in your ZIP</h2>
+      <p class="sub" id="zipLabel"></p>
+      <div class="stats" id="zipStats"></div>
+      <details class="more"><summary>Show the homes</summary>
+        <div class="scroll"><table><thead><tr><th>Address</th><th>Deed date</th><th class="n">Appraised</th><th class="n">Bed</th><th class="n">Bath</th><th class="n">Sq ft</th><th class="n">Lot</th><th class="n">Year</th><th class="n">$/sq ft</th></tr></thead><tbody id="zipTable"></tbody></table></div>
+      </details>
+    </section>
+
+    <section class="panel" id="allCard">
+      <h2>All similar homes in your ZIP</h2>
+      <p class="sub" id="allLabel"></p>
+      <div class="stats" id="allStats"></div>
+    </section>
+
+    <section class="panel" id="fileCard">
+      <h2>Before you file</h2>
+      <ol class="checklist">
+        <li><span class="dot">1</span><span>File by <strong>May 15</strong>, or 30 days after your appraisal notice was delivered, whichever is later (Texas Tax Code §41.44). You can file online through <a id="protestLink" target="_blank" rel="noopener">your appraisal district</a>.</span></li>
+        <li><span class="dot">2</span><span>Ask the appraisal district for a copy of the evidence it plans to use at your hearing (Texas Tax Code §41.461). It must make that evidence available to you at least 14 days before the hearing.</span></li>
+        <li><span class="dot">3</span><span>Bring this letter and your attachments to the hearing; you can also present them at an informal review first.</span></li>
+      </ol>
+    </section>
   </div>
+</main>
 
-  <!-- Protest Recommendation -->
-  <div class="protest-box" id="protestBox">
-    <h3>⚖️ Protest Recommendation</h3>
-    <p>Based on the appraised values of comparable properties and the repair costs you entered:</p>
-    <div class="protest-val" id="protestValue">—</div>
-    <div class="protest-savings" id="protestSavings">—</div>
-    <div class="protest-breakdown" id="protestBreakdown"></div>
-    <p style="margin-top:12px;font-size:13px;color:#666" id="protestExplain"></p>
-    <div id="protestDisclosures" style="margin-top:12px;font-size:13px;display:none">
-      <strong style="color:#92400e">Documented Property Issues:</strong>
-      <ul id="protestDiscList" style="margin:6px 0 0 18px;color:#555"></ul>
-    </div>
-    <div style="margin-top:16px">
-      <label for="ownerName" style="font-size:13px;color:#555">Your name (printed on the letter; not stored or sent anywhere)</label>
-      <input type="text" id="ownerName" autocomplete="name" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:14px;margin-top:4px">
-    </div>
-    <div style="margin-top:20px;text-align:center">
-      <button id="downloadBtn" onclick="downloadProtest()" style="padding:14px 32px;background:linear-gradient(135deg,#059669,#047857);color:white;border:none;border-radius:8px;cursor:pointer;font-size:16px;font-weight:700;box-shadow:0 4px 12px rgba(5,150,105,0.3);transition:transform 0.15s">📄 Download Protest Letter (PDF)</button>
-      <p id="downloadMsg" style="margin-top:6px;font-size:12px;color:#888">Sign it, attach any repair estimates, and file it with your appraisal district.</p>
-    </div>
-    <div style="margin-top:18px;padding-top:12px;border-top:1px solid #f3d27a;font-size:13px;color:#555">
-      <strong style="color:#92400e">Before you file</strong>
-      <ul style="margin:6px 0 0 18px">
-        <li>File by <strong>May 15</strong>, or 30 days after your appraisal notice was delivered, whichever is later (Texas Tax Code §41.44). You can file online through <a id="protestLink" target="_blank" rel="noopener">your appraisal district</a>.</li>
-        <li>Ask the appraisal district for a copy of the evidence it plans to use at your hearing (Texas Tax Code §41.461). It must make that evidence available to you at least 14 days before the hearing.</li>
-        <li>Bring this letter and your attachments to the hearing; you can also present them at an informal review first.</li>
-      </ul>
-    </div>
+<div class="mbar" id="mbar"><div><div class="small">Suggested value</div><strong class="num" id="mbarVal" style="font-size:20px">—</strong></div><a class="btn" href="#protestBox">Get your letter</a></div>
+
+<footer>
+  <div class="wrap">
+    <p id="dataSource">Data source: county appraisal district rolls.</p>
+    <p>Values shown are <strong>appraised values</strong>, not sale prices; Texas does not publish sale prices.</p>
+    <p>This is a free self-help tool. You file your own protest. Not legal or appraisal advice.</p>
   </div>
-
-  <!-- All Similar -->
-  <div class="card" id="allCard">
-    <h2>🏘️ All Similar Properties in ZIP (Current Appraisals)</h2>
-    <p id="allLabel" style="color:#777;font-size:13px;margin-bottom:10px"></p>
-    <div class="stats-row" id="allStats"></div>
-  </div>
-</div>
-
-<div class="footer" style="text-align:center;padding:30px;color:#999;font-size:13px">
-  <span id="dataSource">Data source: county appraisal district rolls.</span><br>
-  Values shown are <strong>appraised values</strong>, not sale prices; Texas does not publish sale prices.<br>
-  This is a free self-help tool. You file your own protest. Not legal or appraisal advice.
-</div>
-
-<style>
-.disc-row { padding: 6px 0; }
-.disc-row label { font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
-.disc-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #2563eb; flex-shrink: 0; }
-.repair-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
-.repair-row input[type="text"] { flex: 2; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
-.repair-row input[type="number"] { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; }
-.repair-row button { background: #fee2e2; color: #991b1b; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
-.repair-row button:hover { background: #fca5a5; }
-@media (max-width: 600px) {
-  .header h1 { font-size: 22px; }
-  .prop-grid { grid-template-columns: repeat(2, 1fr); }
-  .stats-row { grid-template-columns: repeat(2, 1fr); }
-  table { font-size: 11px; }
-  .repair-row { flex-wrap: wrap; }
-}
-</style>
+</footer>
 
 <script src="js/engine.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const fmt = n => '$' + Math.round(n).toLocaleString();
 const fmtSigned = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
-// Escape any DB- or user-supplied text before it goes into HTML.
+// Escape any DB- or user-supplied text before it goes into HTML or SVG.
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
 const bathStr = (full, half) => full == null ? '—' : (half ? full + 'F/' + half + 'H' : String(full));
@@ -292,22 +394,24 @@ let _compsData = null;
 let _equity = null;
 let _baseMedian = 0;
 
+function showResults(on) {
+  document.body.classList.toggle('has-result', on);
+}
+
 // Counties
 fetchJSON('counties.json').then(list => {
-  list.forEach(c => { c.available = true; });
   const sel = $('countySelect');
   list.forEach(c => {
     _counties[c.id] = c;
     const o = document.createElement('option');
     o.value = c.id;
-    o.textContent = c.name + (c.available ? '' : ' (coming soon)');
-    o.disabled = !c.available;
+    o.textContent = c.name;
     sel.appendChild(o);
   });
-  const first = list.find(c => c.available);
-  if (first) { sel.value = first.id; setCounty(first.id); }
+  if (list.length) { sel.value = list[0].id; setCounty(list[0].id); }
 });
 $('countySelect').addEventListener('change', function() { setCounty(this.value); });
+$('finder').addEventListener('submit', e => e.preventDefault());
 
 function setCounty(id) {
   _county = _counties[id];
@@ -317,10 +421,9 @@ function setCounty(id) {
   $('searchInput').value = '';
   $('searchResults').style.display = 'none';
   $('searchResults').innerHTML = '';
-  ['propertyCard','equityCard','nbhdCard','zipCard','allCard','protestBox','disclosureCard'].forEach(id => $(id).style.display = 'none');
+  showResults(false);
   $('protestLink').href = _county.protest_url;
 }
-
 
 // Search
 $('searchInput').addEventListener('input', function() {
@@ -330,26 +433,32 @@ $('searchInput').addEventListener('input', function() {
   debounce = setTimeout(() => {
     _engineReady.then(() => _engine.search(q)).then(data => {
       const el = $('searchResults');
-      if (!data.length) { el.style.display = 'none'; return; }
-      el.innerHTML = data.map(r =>
-        '<div class="item" data-account="' + esc(r.account) + '" data-area="' + esc(r.area) + '">' +
+      el.innerHTML = data.length ? data.map(r =>
+        '<div class="item" role="option" tabindex="0" data-account="' + esc(r.account) + '" data-area="' + esc(r.area) + '">' +
           '<div class="addr">' + esc(addrOf(r) + ', ' + r.city + ' ' + r.zip) + '</div>' +
-          '<div class="detail">' + fmt(num(r.appraised_val)) + ' · ' + esc(r.beds ?? '?') + 'bd/' +
-            esc(bathStr(r.full_baths, r.half_baths)) + 'ba · ' + esc(r.living_sqft ?? '?') + ' sqft · Built ' + esc(r.year_built ?? '?') + '</div>' +
-        '</div>').join('');
+          '<div class="detail">' + fmt(num(r.appraised_val)) + ' · ' + esc(r.beds ?? '?') + ' bd / ' +
+            esc(bathStr(r.full_baths, r.half_baths)) + ' ba · ' + esc(r.living_sqft ?? '?') + ' sq ft · built ' + esc(r.year_built ?? '?') + '</div>' +
+        '</div>').join('')
+        : '<div class="item" tabindex="-1"><div class="detail">No homes found in ' + esc(_county.name) + '. Try the street number and name, or the account number from your notice.</div></div>';
       el.style.display = 'block';
     });
   }, 300);
 });
-$('searchResults').addEventListener('click', function(e) {
-  const item = e.target.closest('.item');
+function pick(e) {
+  const item = e.target.closest('.item[data-account]');
   if (item) selectProperty(item.dataset.account, item.dataset.area);
+}
+$('searchResults').addEventListener('click', pick);
+$('searchResults').addEventListener('keydown', e => { if (e.key === 'Enter') pick(e); });
+$('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { const f = $('searchResults').querySelector('.item[data-account]'); if (f) { e.preventDefault(); f.focus(); } }
 });
+document.addEventListener('click', e => { if (!e.target.closest('#finder')) $('searchResults').style.display = 'none'; });
 
 function selectProperty(account, area) {
   $('searchResults').style.display = 'none';
   $('searchResults').innerHTML = '';
-  ['propertyCard','equityCard','nbhdCard','zipCard','allCard','protestBox','disclosureCard'].forEach(id => $(id).style.display = 'none');
+  showResults(false);
   $('loading').style.display = 'block';
   document.querySelectorAll('.disc-check').forEach(cb => cb.checked = false);
   $('discOther').value = '';
@@ -363,13 +472,14 @@ function selectProperty(account, area) {
     $('loading').style.display = 'none';
     _compsData = comps;
     _equity = eq;
+    showResults(true);
     renderProperty(prop);
     renderEquity(prop, eq);
     renderComps(prop, comps);
-    $('disclosureCard').style.display = 'block';
+    window.scrollTo({top: 0});
   }).catch(err => {
     $('loading').style.display = 'none';
-    $('searchResults').innerHTML = '<div class="item">' + esc(err.message) + ' Please try again.</div>';
+    $('searchResults').innerHTML = '<div class="item"><div class="detail">' + esc(err.message) + ' Please try again.</div></div>';
     $('searchResults').style.display = 'block';
   });
 }
@@ -380,6 +490,7 @@ function renderProperty(p) {
   $('propAddress').textContent = addrOf(p) + ', ' + p.city + ' ' + p.zip;
   $('searchInput').value = addrOf(p);
   $('propAccount').textContent = p.account;
+  $('valueLabel').textContent = _county.tax_year + ' appraised value';
   $('propValue').textContent = fmt(val);
   $('propBeds').textContent = p.beds ?? '—';
   $('propBaths').textContent = bathStr(p.full_baths, p.half_baths);
@@ -391,8 +502,8 @@ function renderProperty(p) {
   // Market value change from the prior year's roll, when the county publishes it.
   if (p.prior_market_val && p.market_val) {
     const pct = (p.market_val - p.prior_market_val) / p.prior_market_val * 100;
-    $('priorLabel').textContent = (_county.tax_year - 1) + ' Market Value';
-    $('propPrior').textContent = fmt(p.prior_market_val) + ' (' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%)';
+    $('priorLabel').textContent = (_county.tax_year - 1) + ' market value';
+    $('propPrior').innerHTML = fmt(p.prior_market_val) + '<small class="delta">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '% since then</small>';
     $('priorItem').style.display = 'block';
   } else {
     $('priorItem').style.display = 'none';
@@ -400,14 +511,13 @@ function renderProperty(p) {
   const map = $('propMap');
   if (p.lat != null && p.lon != null) {
     map.href = 'https://www.openstreetmap.org/?mlat=' + p.lat + '&mlon=' + p.lon + '#map=18/' + p.lat + '/' + p.lon;
-    map.style.display = 'inline';
+    map.style.display = 'inline-flex';
   } else {
     map.style.display = 'none';
   }
   const hs = $('propHomestead');
-  if (p.homestead) { hs.textContent = 'Yes ✓'; hs.className = 'badge yes'; }
-  else { hs.textContent = 'No'; hs.className = 'badge no'; }
-  $('propertyCard').style.display = 'block';
+  if (p.homestead) { hs.innerHTML = '<svg width="14" height="14"><use href="#i-check"/></svg>Homestead exemption'; hs.className = 'chip yes'; }
+  else { hs.textContent = 'No homestead exemption on record'; hs.className = 'chip'; }
   window._prop = p;
 }
 
@@ -423,17 +533,15 @@ function renderEquity(prop, eq) {
     (eq.available ? '' : ' Not enough for an adjusted comparison (' + p.min_comps + ' needed).');
   const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString();
   $('equityTable').innerHTML =
-    '<tr style="background:#e8f5e9;font-weight:600"><td>' + esc(addrOf(prop)) + ' (you)</td><td></td><td>' + num(prop.living_sqft).toLocaleString() +
-    '</td><td>' + esc(prop[yearKey] || '') + '</td><td>' + fmt(val) + '</td><td></td><td></td><td></td><td></td></tr>' +
-    eq.comps.map(r => '<tr><td>' + esc(r.address) + '</td><td>' + (r.distance_mi == null ? '' : r.distance_mi.toFixed(2)) + '</td><td>' +
-      num(r.living_sqft).toLocaleString() + '</td><td>' + esc(r[yearKey] || '') + '</td><td>' + fmt(r.appraised_val) + '</td><td>' +
-      sign(r.size_adj) + '</td><td>' + sign(r.age_adj) + '</td><td>' + sign(r.land_adj) + '</td><td><strong>' + fmt(r.adjusted_val) + '</strong></td></tr>').join('');
+    '<tr class="you"><td>' + esc(addrOf(prop)) + ' (yours)</td><td class="n"></td><td class="n">' + num(prop.living_sqft).toLocaleString() +
+    '</td><td class="n">' + esc(prop[yearKey] || '') + '</td><td class="n">' + fmt(val) + '</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td></tr>' +
+    eq.comps.map(r => '<tr><td>' + esc(r.address) + '</td><td class="n">' + (r.distance_mi == null ? '' : r.distance_mi.toFixed(2)) + '</td><td class="n">' +
+      num(r.living_sqft).toLocaleString() + '</td><td class="n">' + esc(r[yearKey] || '') + '</td><td class="n">' + fmt(r.appraised_val) + '</td><td class="n">' +
+      sign(r.size_adj) + '</td><td class="n">' + sign(r.age_adj) + '</td><td class="n">' + sign(r.land_adj) + '</td><td class="n"><strong>' + fmt(r.adjusted_val) + '</strong></td></tr>').join('');
   if (eq.available) {
     const d = val - eq.median_adjusted;
-    $('equityStats').innerHTML =
-      '<div class="stat"><div class="label">Median Adjusted</div><div class="val">' + fmt(eq.median_adjusted) + '</div></div>' +
-      '<div class="stat"><div class="label">Unadjusted Median</div><div class="val">' + fmt(eq.unadjusted_median) + '</div></div>' +
-      '<div class="stat"><div class="label">You vs Median</div><div class="val" style="' + (d > 0 ? 'color:#dc2626' : 'color:#059669') + '">' + fmtSigned(d) + '</div></div>';
+    $('equityStats').innerHTML = stat('Median adjusted value', fmt(eq.median_adjusted)) + stat('Median before adjusting', fmt(eq.unadjusted_median)) +
+      stat('Yours vs median', fmtSigned(d), d > 0);
   } else {
     $('equityStats').innerHTML = '';
   }
@@ -441,6 +549,10 @@ function renderEquity(prop, eq) {
     (p.age_rate * 100).toFixed(1) + '% of improvement value per year, and land by the difference in land value. ' +
     'This follows the "median appraised value of comparable properties, appropriately adjusted" test in Texas Tax Code §42.26(a)(3).';
   $('equityCard').style.display = 'block';
+}
+
+function stat(label, value, up) {
+  return '<div class="stat"><div class="label">' + label + '</div><div class="val num' + (up ? ' up' : '') + '">' + value + '</div></div>';
 }
 
 // Plain-language description of a comparison set's criteria (shared with protest.js).
@@ -461,14 +573,14 @@ function renderComps(prop, comps) {
   const n = comps.neighborhood, z = comps.zip, a = comps.all_similar;
   renderTable('nbhdTable', n.comps);
   renderStats('nbhdStats', n.stats, propVal);
-  $('nbhdLabel').textContent = n.stats.count + ' properties: ' + describeCriteria(n.criteria) + (n.truncated ? ' (table shows the first ' + n.comps.length + ')' : '');
+  $('nbhdLabel').textContent = n.stats.count + ' homes: ' + describeCriteria(n.criteria) + (n.truncated ? ' (table shows the first ' + n.comps.length + ')' : '') + '.';
   $('nbhdCard').style.display = n.comps.length ? 'block' : 'none';
   renderTable('zipTable', z.comps);
   renderStats('zipStats', z.stats, propVal);
-  $('zipLabel').textContent = z.stats.count + ' properties: ' + describeCriteria(z.criteria) + (z.truncated ? ' (table shows the first ' + z.comps.length + ')' : '');
+  $('zipLabel').textContent = z.stats.count + ' homes: ' + describeCriteria(z.criteria) + (z.truncated ? ' (table shows the first ' + z.comps.length + ')' : '') + '.';
   $('zipCard').style.display = z.comps.length ? 'block' : 'none';
   renderStats('allStats', a.stats, propVal);
-  $('allLabel').textContent = a.stats.count + ' properties on the current roll: ' + describeCriteria(a.criteria);
+  $('allLabel').textContent = a.stats.count + ' homes on the current roll: ' + describeCriteria(a.criteria) + '.';
   $('allCard').style.display = a.stats.count ? 'block' : 'none';
   updateProtest();
 }
@@ -477,35 +589,32 @@ function renderTable(id, rows) {
   $(id).innerHTML = rows.map(r => {
     const v = num(r.appraised_val);
     const sf = num(r.living_sqft);
-    return '<tr><td>' + esc(r.address || '—') + '</td><td>' + esc(r.deed_date || '—') + '</td><td>' + fmt(v) +
-      '</td><td>' + esc(r.beds ?? '—') + '</td><td>' + esc(bathStr(r.full_baths, r.half_baths)) +
-      '</td><td>' + (sf ? sf.toLocaleString() : '—') + '</td><td>' + (r.lot_sqft ? Math.round(r.lot_sqft).toLocaleString() : '—') +
-      '</td><td>' + esc(r.year_built || '—') + '</td><td>' + (sf > 0 ? fmt(v / sf) : '—') + '</td></tr>';
+    return '<tr><td>' + esc(r.address || '—') + '</td><td class="num">' + esc(r.deed_date || '—') + '</td><td class="n">' + fmt(v) +
+      '</td><td class="n">' + esc(r.beds ?? '—') + '</td><td class="n">' + esc(bathStr(r.full_baths, r.half_baths)) +
+      '</td><td class="n">' + (sf ? sf.toLocaleString() : '—') + '</td><td class="n">' + (r.lot_sqft ? Math.round(r.lot_sqft).toLocaleString() : '—') +
+      '</td><td class="n">' + esc(r.year_built || '—') + '</td><td class="n">' + (sf > 0 ? fmt(v / sf) : '—') + '</td></tr>';
   }).join('');
 }
 
 function renderStats(id, stats, propVal) {
   if (!stats.count) { $(id).innerHTML = ''; return; }
   const diff = propVal - stats.median;
-  const diffClass = diff > 0 ? 'color:#dc2626' : 'color:#059669';
-  $(id).innerHTML =
-    '<div class="stat"><div class="label">Count</div><div class="val">' + stats.count + '</div></div>' +
-    '<div class="stat"><div class="label">Median Appraised</div><div class="val">' + fmt(stats.median) + '</div></div>' +
-    '<div class="stat"><div class="label">Average Appraised</div><div class="val">' + fmt(stats.average) + '</div></div>' +
-    '<div class="stat"><div class="label">You vs Median</div><div class="val" style="' + diffClass + '">' + fmtSigned(diff) + '</div></div>';
+  $(id).innerHTML = stat('Homes', stats.count) + stat('Median appraised', fmt(stats.median)) +
+    stat('Average appraised', fmt(stats.average)) + stat('Yours vs median', fmtSigned(diff), diff > 0);
 }
 
 // Repair rows
 function addRepairRow() {
   const div = document.createElement('div');
   div.className = 'repair-row';
-  div.innerHTML = '<input type="text" placeholder="Description (e.g. Roof replacement)" class="repair-desc">' +
-    '<input type="number" placeholder="Cost ($)" class="repair-cost" min="0" step="100">' +
-    '<button type="button">✕</button>';
+  div.innerHTML = '<input type="text" placeholder="What needs repair" class="repair-desc" aria-label="Repair description">' +
+    '<input type="number" placeholder="Cost ($)" class="repair-cost" min="0" step="100" inputmode="numeric" aria-label="Repair cost in dollars">' +
+    '<button type="button" aria-label="Remove this repair">✕</button>';
   div.querySelector('button').addEventListener('click', () => { div.remove(); updateProtest(); });
   div.querySelector('.repair-cost').addEventListener('input', updateProtest);
   div.querySelector('.repair-desc').addEventListener('input', updateProtest);
   $('repairList').appendChild(div);
+  div.querySelector('.repair-desc').focus();
 }
 
 function getRepairItems() {
@@ -538,49 +647,151 @@ function compSets() {
   ].filter(s => s.set.stats.count > 0);
 }
 
+// The value the protest starts from; mirrors opinion_of_value() in app/letter.py, which builds the PDF.
+function baseValue() {
+  const sets = compSets();
+  const eq = _equity || {};
+  const useEquity = !!(eq.available && eq.supports_reduction);
+  if (!useEquity && sets.length === 0) return null;
+  return {useEquity, sets, value: useEquity ? eq.median_adjusted
+    : Math.round(sets.reduce((a, s) => a + s.set.stats.median, 0) / sets.length / 1000) * 1000};
+}
+
 function updateProtest() {
   if (!_compsData || !window._prop) return;
   const propVal = num(window._prop.appraised_val);
   const repairs = getTotalRepairs();
   const disclosures = getDisclosures();
-
   $('totalRepairs').textContent = fmt(repairs);
 
-  // Mirrors opinion_of_value() in app/letter.py, which builds the PDF.
-  const sets = compSets();
-  const eq = _equity || {};
-  const useEquity = !!(eq.available && eq.supports_reduction);
-  if (!useEquity && sets.length === 0) { $('protestBox').style.display = 'none'; return; }
-  _baseMedian = useEquity ? eq.median_adjusted
-    : Math.round(sets.reduce((a, s) => a + s.set.stats.median, 0) / sets.length / 1000) * 1000;
+  const base = baseValue();
+  const savings = base ? propVal - (base.value - repairs) : 0;
+  renderFinding(base);
+  if (!base || savings <= 0) {
+    $('protestYes').style.display = 'none';
+    $('protestNo').style.display = 'block';
+    $('mbar').classList.remove('on');
+    return;
+  }
+  const eq = _equity;
+  _baseMedian = base.value;
   const recommended = _baseMedian - repairs;
-  const savings = propVal - recommended;
-
-  if (savings <= 0) { $('protestBox').style.display = 'none'; return; }
-
   $('protestValue').textContent = fmt(recommended);
-  $('protestSavings').textContent = 'Potential reduction: ' + fmt(savings);
+  $('protestSavings').textContent = fmt(savings) + ' below your appraisal (' + (savings / propVal * 100).toFixed(1) + '%)';
+  $('mbarVal').textContent = fmt(recommended);
+  $('mbar').classList.add('on');
 
-  let bk = '<div class="line"><span>' + (useEquity ? 'Median adjusted value of ' + eq.count + ' comparable homes'
-    : 'Average of ' + sets.length + ' median appraised values') + '</span><span>' + fmt(_baseMedian) + '</span></div>';
+  let bk = '<div class="line"><span>' + (base.useEquity ? 'Median adjusted value of ' + eq.count + ' similar homes'
+    : 'Average of ' + base.sets.length + ' median appraised values') + '</span><span class="num">' + fmt(_baseMedian) + '</span></div>';
   getRepairItems().forEach(item => {
-    bk += '<div class="line"><span>− ' + esc(item.desc) + '</span><span style="color:#dc2626">-' + fmt(item.cost) + '</span></div>';
+    bk += '<div class="line"><span>− ' + esc(item.desc) + '</span><span class="num">−' + fmt(item.cost) + '</span></div>';
   });
-  bk += '<div class="line total"><span>Suggested opinion of value</span><span>' + fmt(recommended) + '</span></div>';
+  bk += '<div class="line total"><span>Suggested opinion of value</span><span class="num">' + fmt(recommended) + '</span></div>';
   $('protestBreakdown').innerHTML = bk;
-
-  $('protestExplain').textContent = 'You can use this as your opinion of value when filing with ' + _county.cad_name + '.' +
+  $('protestExplain').textContent = 'Use this as your opinion of value when filing with ' + _county.cad_name + '.' +
     (repairs > 0 ? ' Attach your repair estimates as supporting documentation.' : '');
-
   if (disclosures.length > 0) {
     $('protestDiscList').innerHTML = disclosures.map(d => '<li>' + esc(d) + '</li>').join('');
     $('protestDisclosures').style.display = 'block';
   } else {
     $('protestDisclosures').style.display = 'none';
   }
-
-  $('protestBox').style.display = 'block';
+  $('protestYes').style.display = 'block';
+  $('protestNo').style.display = 'none';
 }
+
+// Headline finding and the value scale. Every number comes from the comparison data.
+let _chart = null;
+function renderFinding(base) {
+  const p = window._prop, val = num(p.appraised_val), eq = _equity || {};
+  const card = $('findingCard');
+  let title, text, pts = [], ref = null, refLabel = '', dotLabel = '';
+  if (eq.available) {
+    const d = val - eq.median_adjusted, pct = d / eq.median_adjusted * 100;
+    pts = eq.comps.map(c => ({v: c.adjusted_val, t: c.address}));
+    ref = eq.median_adjusted; refLabel = 'Median ' + fmt(ref); dotLabel = 'Similar homes, adjusted to match yours';
+    if (d > 0) {
+      title = 'Appraised <em>' + fmt(d) + '</em> above similar homes';
+      text = 'Your ' + _county.tax_year + ' appraisal of ' + fmt(val) + ' is ' + pct.toFixed(1) + '% higher than the median of the ' + eq.count +
+        ' most similar homes nearby, after adjusting each one for size, age and land. That gap is the basis of an unequal-appraisal protest.';
+    } else {
+      title = 'Your appraisal is in line with similar homes';
+      text = 'Your ' + _county.tax_year + ' appraisal of ' + fmt(val) + ' is at or below the median of the ' + eq.count +
+        ' most similar homes nearby, after adjusting each for size, age and land. An unequal-appraisal protest is unlikely to lower it, but repairs and condition problems you can document may still support a lower value.';
+    }
+  } else if (base) {
+    const seen = new Set();
+    [_compsData.neighborhood, _compsData.zip].forEach(s => s.comps.forEach(c => {
+      const k = c.address + '|' + c.appraised_val;
+      if (!seen.has(k)) { seen.add(k); pts.push({v: num(c.appraised_val), t: c.address}); }
+    }));
+    ref = base.value; refLabel = 'Comparison value ' + fmt(ref); dotLabel = 'Recently transferred similar homes (appraised, not adjusted)';
+    const d = val - ref;
+    title = d > 0 ? 'Appraised <em>' + fmt(d) + '</em> above the comparison groups' : 'Your appraisal is in line with comparable homes';
+    text = 'There were not enough closely matching homes for an adjusted comparison, so this uses the average of the median appraised values of ' +
+      base.sets.length + ' comparison group' + (base.sets.length > 1 ? 's' : '') + ' (' + fmt(ref) + ').';
+  } else {
+    title = 'Not enough similar homes to compare';
+    text = 'We could not find enough similar homes for this property. You can still protest on market value with your own evidence, such as repair estimates or a recent appraisal.';
+  }
+  card.classList.toggle('over', ref != null && val > ref);
+  $('findingTitle').innerHTML = title;
+  $('findingText').textContent = text;
+  _chart = ref == null ? null : {pts, ref, val, refLabel};
+  $('valueFig').style.display = $('valueLegend').style.display = _chart ? '' : 'none';
+  $('valueLegend').innerHTML = _chart ? '<span><i style="background:var(--muted)"></i>' + dotLabel + '</span><span><i class="ln"></i>Median</span>' +
+    '<span><i style="background:var(--accent)"></i>Your appraisal</span>' : '';
+  drawChart();
+}
+
+const svg = $('valueSvg');
+function drawChart() {
+  if (!_chart) { svg.innerHTML = ''; return; }
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const {pts, ref, val, refLabel} = _chart;
+  const vals = pts.map(p => p.v).concat([ref, val]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.08 || hi * 0.05 || 1;
+  lo -= pad; hi += pad;
+  const L = 8, R = W - 8, axisY = H - 58, x = v => L + (v - lo) / (hi - lo) * (R - L);
+  const r = W < 520 ? 6 : 7, step = r * 2 + 2;
+  // Stack dots that would overlap into columns above the axis.
+  const cols = [];
+  const dots = pts.slice().sort((a, b) => a.v - b.v).map(p => {
+    const cx = x(p.v);
+    let col = cols.find(c => Math.abs(c.x - cx) < step);
+    if (!col) { col = {x: cx, n: 0}; cols.push(col); }
+    const cy = axisY - r - 3 - col.n * step; col.n++;
+    return '<circle cx="' + col.x.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r + '" fill="currentColor" opacity=".55"><title>' +
+      esc(p.t) + ': ' + fmt(p.v) + '</title></circle>';
+  }).join('');
+  const top = Math.min(...cols.map(c => axisY - r - 3 - (c.n - 1) * step - r)) - 10;
+  // Axis ticks at round values.
+  const span = hi - lo, raw = span / (W < 520 ? 3 : 5), mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const tick = [1, 2, 2.5, 5, 10].map(m => m * mag).find(t => t >= raw);
+  let ticks = '';
+  for (let t = Math.ceil(lo / tick) * tick; t <= hi; t += tick) {
+    ticks += '<line x1="' + x(t) + '" x2="' + x(t) + '" y1="' + axisY + '" y2="' + (axisY + 6) + '" stroke="currentColor" opacity=".35"/>' +
+      '<text x="' + x(t) + '" y="' + (axisY + 20) + '" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">$' + Math.round(t / 1000) + 'k</text>';
+  }
+  const xr = x(ref), xv = x(val), over = val > ref;
+  const anchor = (px, away) => px < 90 ? 'start' : px > W - 90 ? 'end' : away;
+  const gap = over ? '<rect x="' + xr + '" y="' + Math.max(top, 18) + '" width="' + (xv - xr) + '" height="' + (axisY - Math.max(top, 18)) +
+    '" fill="var(--accent)" opacity=".12"/>' : '';
+  const refAnchor = anchor(xr, over ? 'end' : 'start');
+  const refX = refAnchor === 'end' ? xr - 6 : refAnchor === 'start' ? xr + 6 : xr;
+  svg.style.color = 'var(--ink)';
+  svg.innerHTML = gap + '<line x1="' + L + '" x2="' + R + '" y1="' + axisY + '" y2="' + axisY + '" stroke="currentColor" opacity=".35"/>' + ticks + dots +
+    '<line x1="' + xr + '" x2="' + xr + '" y1="12" y2="' + axisY + '" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>' +
+    '<text x="' + refX + '" y="12" dy=".8em" text-anchor="' + refAnchor + '" font-size="13" font-weight="600" fill="currentColor">' + esc(refLabel) + '</text>' +
+    '<line x1="' + xv + '" x2="' + xv + '" y1="' + Math.max(top, 18) + '" y2="' + axisY + '" stroke="var(--accent)" stroke-width="3"/>' +
+    '<path d="M' + xv + ' ' + (axisY + 26) + 'l-8 12h16z" fill="var(--accent)"/>' +
+    '<text x="' + xv + '" y="' + (H - 2) + '" text-anchor="' + anchor(xv, 'middle') + '" font-size="13" font-weight="600" fill="var(--accent-ink)">Yours ' + fmt(val) + '</text>';
+  svg.setAttribute('aria-label', 'Your appraisal ' + fmt(val) + ' compared with ' + pts.length + ' similar homes; ' + refLabel + '.');
+}
+const chartObserver = new ResizeObserver(drawChart);
+chartObserver.observe(svg);
 
 document.addEventListener('change', function(e) {
   if (e.target.classList.contains('disc-check')) updateProtest();
