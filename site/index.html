@@ -7,162 +7,252 @@
 <meta name="description" content="Free tool: compare your Texas home's appraised value with similar homes nearby and download a protest letter built from the appraisal district's own numbers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0c0e13">
 <style>
-/* VOICE  clear and civic, like a newspaper graphics desk explaining one number.
-   IDEA   a precision value scale: your home is the pointer, similar homes are the ticks.
-   PICTURE the live value scale (comparables as dots, median line, your appraisal as the pointer).
-   COLOUR aluminium and black, one orange pointer; the same at night on near-black.
-   TYPE   Geist throughout. LAYOUT results left, a sticky "your protest" panel right. */
-:root{color-scheme:light dark;
-  --bg:light-dark(#e9eaec,#141517);--panel:light-dark(#fff,#1c1e21);--ink:light-dark(#111214,#eef0f2);
-  --muted:light-dark(#5b6068,#9aa0a8);--line:light-dark(#d3d6da,#2e3136);--soft:light-dark(#f4f5f6,#23262a);
-  --accent:#ff4f00;--accent-ink:light-dark(#c23c00,#ff8a52);--accent-soft:light-dark(#fff0e8,#3a2216);
-  --hero:#111214;--hero-ink:#f2f3f5;--hero-muted:#a7adb5}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE  a calm, exact neighbour who reads appraisal rolls for fun.
+   IDEA   your home among its neighbours: gold is yours, violet is the median of the
+          similar homes, green is money you keep.
+   COLOUR dark only. ink backgrounds, warm paper text, one gold accent.
+   TYPE   system sans for reading, serif display headings, mono uppercase labels. */
+:root{color-scheme:dark;
+  --ink:#0c0e13;--ink-2:#12161f;--ink-3:#1a2030;--line:#262d3d;
+  --paper:#ece8df;--muted:#9aa0b0;--faint:#6b7280;
+  --gold:#e9b949;--violet:#8b7ff0;--green:#9ecb8f;
+  --gold-soft:rgba(233,185,73,.12);--green-soft:rgba(158,203,143,.12);
+  --accent:var(--gold);--accent-ink:var(--gold);
+  --r-1:10px;--r-2:16px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --serif:Didot,"Playfair Display","Bodoni Moda","Times New Roman",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-a{color:inherit}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+a{color:var(--gold);text-underline-offset:3px}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+::selection{background:var(--gold);color:var(--ink)}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-
-/* Top bar and hero */
-.hero{background:var(--hero);color:var(--hero-ink)}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
-.brand svg{flex:none}
-.deadline{font-size:14px;color:var(--hero-muted)}
-.deadline b{color:var(--hero-ink);font-weight:600}
-.hero-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(24px,5vw,64px) clamp(32px,5vw,72px)}
-h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance;font-weight:700}
-.lede{font-size:17px;color:var(--hero-muted);max-width:56ch;margin:0 0 28px}
-.finder{background:#1d1f22;border:1px solid #2e3136;border-radius:14px;padding:16px;position:relative}
-.finder-row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:10px}
-.field{position:relative}
-.finder select,.finder input{width:100%;height:52px;border-radius:10px;border:1px solid #3a3e44;background:#111214;color:#fff;font-size:16px;padding:0 14px}
-.finder input{padding-left:44px}
-.finder .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--hero-muted);pointer-events:none}
-.hint{font-size:13px;color:var(--hero-muted);margin:10px 2px 0}
+.label,.kicker,.fact .k,.stats .stat .label,th,.legend,.deadline,.step .n{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.results{position:absolute;left:16px;right:16px;top:calc(100% - 8px);background:var(--panel);color:var(--ink);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.35);max-height:340px;overflow:auto;display:none;z-index:20}
+
+/* Background: neighbourhood canvas and house watermark */
+#hood{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.watermark{position:fixed;right:-6vw;bottom:-4vw;width:min(46vw,560px);opacity:.07;z-index:-1;pointer-events:none;color:var(--gold);animation:float 14s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-18px)}}
+
+/* Sticky glass header */
+.site-header{position:sticky;top:0;z-index:40;background:rgba(12,14,19,.72);backdrop-filter:saturate(140%) blur(12px);-webkit-backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+.site-header.scrolled{border-bottom-color:var(--line)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--paper);letter-spacing:-.01em}
+.brand svg{flex:none;color:var(--gold)}
+.nav{display:flex;align-items:center;gap:24px}
+.nav a{color:var(--muted);text-decoration:none;font-size:14px}
+.nav a:hover{color:var(--paper)}
+.deadline{color:var(--muted);font-size:11px}
+.deadline b{color:var(--gold);font-weight:600}
+.burger{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--ink-2);cursor:pointer;place-items:center}
+.burger span,.burger span::before,.burger span::after{display:block;width:18px;height:2px;background:var(--paper);border-radius:2px;position:relative;content:"";transition:transform .2s}
+.burger span::before{position:absolute;top:-6px}.burger span::after{position:absolute;top:6px}
+.burger[aria-expanded=true] span{background:transparent}
+.burger[aria-expanded=true] span::before{transform:translateY(6px) rotate(45deg)}
+.burger[aria-expanded=true] span::after{transform:translateY(-6px) rotate(-45deg)}
+
+/* Hero */
+.hero-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(32px,6vw,88px) clamp(32px,5vw,64px)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 18px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold)}
+h1{font-family:var(--serif);font-size:clamp(3rem,6.2vw,5.8rem);line-height:1;letter-spacing:-.02em;margin:0 0 22px;text-wrap:balance;font-weight:800}
+h1 em{font-style:italic;color:var(--gold)}
+.lede{font-size:18px;color:var(--muted);max-width:56ch;margin:0 0 32px}
+.finder{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r-2);padding:16px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.finder-row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px}
+.field{position:relative}
+.finder select,.finder input{width:100%;height:54px;border-radius:var(--r-1);border:1px solid var(--line);background:var(--ink);color:var(--paper);font-size:16px;padding:0 14px;transition:border-color .15s}
+.finder select:hover,.finder input:hover{border-color:#39425a}
+.finder input:focus,.finder select:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px var(--gold-soft)}
+.finder input{padding-left:46px}
+.finder .icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.hint{font-size:13px;color:var(--faint);margin:10px 2px 0}
+.results{position:absolute;left:16px;right:16px;top:calc(100% - 8px);background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r-1);box-shadow:0 24px 50px rgba(0,0,0,.5);max-height:340px;overflow:auto;display:none;z-index:20}
 .results .item{padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
 .results .item:last-child{border-bottom:0}
-.results .item:hover,.results .item:focus{background:var(--soft);outline:none}
+.results .item:hover,.results .item:focus{background:var(--ink-3);outline:none;box-shadow:inset 3px 0 0 var(--gold)}
 .results .addr{font-weight:600}
-.results .detail{font-size:13px;color:var(--muted);margin-top:2px}
+.results .detail{font-size:13px;color:var(--muted);margin-top:2px;font-family:var(--mono);font-size:12px}
+.hero-fig{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r-2);padding:8px}
 .hero-fig svg{width:100%;height:auto;display:block}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#2e3136;border-top:1px solid #2e3136}
-.step{background:var(--hero);padding:22px max(2vw,16px) 26px}
-.step b{display:block;font-size:16px;margin-bottom:4px}
-.step span{font-size:14px;color:var(--hero-muted)}
-body.has-result .hero-fig,body.has-result .steps,body.has-result .lede{display:none}
-body.has-result .hero-in{grid-template-columns:1fr;padding-block:8px 28px}
-body.has-result h1{font-size:clamp(24px,3vw,32px)}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:clamp(40px,6vw,72px)}
+.kpi{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r-2);padding:18px 20px}
+.kpi .v{font-size:clamp(28px,3.4vw,44px);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.1}
+.kpi .label{color:var(--muted);margin-top:6px}
+
+/* Landing sections */
+.section{padding-bottom:clamp(48px,7vw,96px)}
+.section h2{font-family:var(--serif);font-size:clamp(2rem,3.6vw,3rem);line-height:1.05;letter-spacing:-.015em;margin:0 0 12px;font-weight:800}
+.section .intro{color:var(--muted);max-width:62ch;margin:0 0 28px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card,.step{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r-2);padding:24px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.step:hover,.card.lift:hover{transform:translateY(-3px);border-color:rgba(233,185,73,.55);box-shadow:0 0 0 1px rgba(233,185,73,.15),0 18px 40px rgba(0,0,0,.35)}
+.step .n{color:var(--gold);display:block;margin-bottom:14px}
+.step b{display:block;font-size:18px;margin-bottom:6px}
+.step span{font-size:15px;color:var(--muted)}
+.versus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.versus .card h3{margin:0 0 4px;font-size:18px}
+.versus .card .label{color:var(--muted)}
+.versus ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:15px}
+.versus li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;color:var(--muted)}
+.versus li::before{content:"–";color:var(--faint)}
+.versus .ours{border-color:rgba(233,185,73,.45)}
+.versus .ours li{color:var(--paper)}
+.versus .ours li::before{content:"✓";color:var(--green)}
+body.has-result .hero-fig,body.has-result .landing,body.has-result .lede,body.has-result .eyebrow{display:none}
+body.has-result .hero-in{grid-template-columns:1fr;padding-block:20px 8px}
+body.has-result h1{font-size:clamp(28px,3.4vw,40px);margin-bottom:16px}
 
 /* Results layout */
-.layout{display:none;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"a s" "r s";gap:20px 28px;padding-block:28px 64px}
+.layout{display:none;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"a s" "r s";gap:20px 28px;padding-block:24px 64px}
 body.has-result .layout{display:grid}
 .col-a{grid-area:a;display:grid;gap:20px}
 .col-r{grid-area:r;display:grid;gap:20px;align-content:start}
-.aside{grid-area:s;align-self:start;position:sticky;top:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
-.panel h2{font-size:22px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
-.panel h3{font-size:16px;margin:22px 0 8px}
-.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.aside{grid-area:s;align-self:start;position:sticky;top:84px}
+.panel{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r-2);padding:clamp(18px,2.4vw,28px);transition:border-color .2s}
+.panel:hover{border-color:#323a4e}
+.panel h2{font-family:var(--serif);font-size:26px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;font-weight:800}
+.panel h3{font-size:12px;margin:24px 0 10px;color:var(--violet);font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.sub{color:var(--muted);font-size:15px;margin:0 0 16px}
 .loading{display:none;text-align:center;padding:48px 16px;color:var(--muted)}
-.spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+.spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* Property */
-.addr-title{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px;letter-spacing:-.015em}
+.addr-title{font-size:clamp(28px,3.4vw,38px)!important;line-height:1.05;margin:0 0 12px!important}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);text-decoration:none}
-.chip.yes{background:light-dark(#e7f4ec,#16301f);border-color:light-dark(#b9dfc7,#285c3a)}
-a.chip:hover{border-color:var(--ink)}
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
-.fact{padding:14px 12px 4px 0;border-bottom:1px solid var(--line)}
-.fact .k{font-size:13px;color:var(--muted)}
-.fact .v{font-size:20px;font-weight:600;margin-top:2px}
-.fact.big .v{font-size:28px;letter-spacing:-.01em}
-.fact .delta{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 11px;border-radius:999px;background:var(--ink-3);border:1px solid var(--line);text-decoration:none;color:var(--paper)}
+.chip strong{font-family:var(--mono);font-weight:500}
+.chip.yes{background:var(--green-soft);border-color:rgba(158,203,143,.4);color:var(--green)}
+a.chip:hover{border-color:var(--gold);color:var(--gold)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.fact{padding:14px 12px 6px 0;border-bottom:1px solid var(--line)}
+.fact .k{color:var(--faint);font-size:11px}
+.fact .v{font-size:20px;font-weight:700;margin-top:2px}
+.fact .v small{color:var(--muted);font-weight:400;font-size:13px}
+.fact.big{grid-column:span 2}
+.fact.big .v{font-size:clamp(28px,3vw,40px);font-weight:800;color:var(--gold);letter-spacing:-.03em;line-height:1.15}
+.fact .delta{display:block;font-size:12px;font-weight:500;color:var(--muted);font-family:var(--mono)}
 
 /* Finding and chart */
-.finding h2{font-size:clamp(24px,3vw,34px);line-height:1.1;margin-bottom:10px}
-.finding.over h2 em{font-style:normal;color:var(--accent-ink)}
+.finding h2{font-size:clamp(26px,3vw,36px)!important;line-height:1.1;margin-bottom:10px}
+.finding.over h2 em{font-style:italic;color:var(--gold)}
 .fig{position:relative;height:230px;margin:18px 0 6px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.legend .ln{width:14px;height:0;border-radius:0;border-top:2px dashed var(--ink)}
+.legend .ln{width:14px;height:0;border-radius:0;border-top:2px dashed var(--violet)}
 
 /* Stats and tables */
-.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:4px 0 14px}
-.stats .stat .label{font-size:13px;color:var(--muted)}
-.stats .stat .val{font-size:20px;font-weight:600}
-.stats .stat .val.up{color:var(--accent-ink)}
-.scroll{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin:4px 0 14px}
+.stats .stat .label{font-size:11px;color:var(--faint)}
+.stats .stat .val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stats .stat .val.up{color:var(--gold)}
+.scroll{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:var(--r-1)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-th{position:sticky;top:0;background:var(--soft);font-weight:600;font-size:13px;color:var(--muted);z-index:1}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-tr.you td{background:var(--accent-soft);font-weight:600}
+th{position:sticky;top:0;background:var(--ink-3);font-weight:600;font-size:11px;color:var(--muted);z-index:1}
+td.n{text-align:right;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+tbody tr:hover td{background:var(--ink-3)}
+tr.you td,tr.you:hover td{background:var(--gold-soft);color:var(--gold);font-weight:600}
 tbody tr:last-child td{border-bottom:0}
-.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.note{font-size:13px;color:var(--faint);margin:10px 0 0}
 details.more{margin-top:12px}
-details.more summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
+details.more summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0;list-style:none;display:flex;align-items:center;gap:10px;color:var(--paper)}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"▶";color:var(--gold);font-size:10px;transition:transform .2s}
+details.more[open] summary::before{transform:rotate(90deg)}
+details.more summary:hover{color:var(--gold)}
 
 /* Condition and repairs */
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.disc-row label{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px;min-height:44px}
-.disc-row label:has(input:checked){border-color:var(--ink);background:var(--soft)}
-.disc-row input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
-textarea,.repair-row input,#ownerName{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;font-size:16px}
+.disc-row label{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-1);cursor:pointer;font-size:15px;line-height:1.45;min-height:44px;background:var(--ink);transition:border-color .15s,background .15s}
+.disc-row label:hover{border-color:#39425a;background:var(--ink-3)}
+.disc-row label:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.disc-row input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--gold);flex:none}
+textarea,.repair-row input,#ownerName{width:100%;border:1px solid var(--line);background:var(--ink);border-radius:var(--r-1);padding:10px 12px;font-size:16px}
+textarea:focus,.repair-row input:focus,#ownerName:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px var(--gold-soft)}
 .repair-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
-.repair-row button{border:1px solid var(--line);background:var(--soft);border-radius:10px;cursor:pointer;height:44px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;text-decoration:none}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;min-height:52px;font-size:16px}
-.btn.primary:hover{filter:brightness(1.06)}
+.repair-row button{border:1px solid var(--line);background:var(--ink-3);border-radius:var(--r-1);cursor:pointer;height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-1);border:1px solid var(--line);background:var(--ink-3);cursor:pointer;font-weight:600;text-decoration:none;color:var(--paper);transition:border-color .15s,transform .15s}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--ink);width:100%;min-height:54px;font-size:16px;font-weight:700}
+.btn.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
 .total-line{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.total-line strong{color:var(--gold)}
 
 /* Protest panel */
-.aside .panel{border-color:var(--ink)}
-.kicker{font-size:14px;color:var(--muted);margin:0 0 4px}
-.protest-val{font-size:clamp(36px,4vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
-.protest-savings{display:inline-block;margin:8px 0 16px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-weight:600;font-size:14px}
+.aside .panel{border-color:rgba(233,185,73,.45);box-shadow:0 0 0 1px rgba(233,185,73,.08),0 24px 60px rgba(0,0,0,.35)}
+.kicker{color:var(--muted);margin:0 0 6px;font-size:11px}
+.protest-val{font-size:clamp(36px,4vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--gold)}
+.protest-savings{display:inline-block;margin:10px 0 16px;padding:4px 11px;border-radius:999px;background:var(--green-soft);border:1px solid rgba(158,203,143,.35);color:var(--green);font-weight:600;font-size:14px}
 .protest-breakdown{font-size:14px;margin-bottom:12px}
 .protest-breakdown .line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
-.protest-breakdown .line.total{font-weight:700;border-bottom:2px solid var(--ink)}
+.protest-breakdown .line span:last-child{font-family:var(--mono);font-size:13px}
+.protest-breakdown .line.total{font-weight:700;border-bottom:1px solid var(--gold)}
 .small{font-size:13px;color:var(--muted)}
-.no-case h2{font-size:20px}
-.checklist{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.checklist li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:15px}
-.checklist .dot{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-size:13px;font-weight:700}
+.no-case h2{font-size:22px!important}
+.checklist{margin:0;padding:0;list-style:none;display:grid;gap:16px}
+.checklist li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;font-size:15px}
+.checklist .dot{width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:600 13px var(--mono)}
 
-/* Mobile bar */
+/* Mobile bar and footer */
 .mbar{display:none}
-footer{border-top:1px solid var(--line);padding-block:28px 96px;color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding-block:32px 96px;color:var(--faint);font-size:13px;background:rgba(12,14,19,.6)}
 footer p{margin:0 0 6px;max-width:80ch}
+footer strong{color:var(--muted)}
 
-@media(max-width:980px){
+@media(min-width:768px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){.facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:960px){
   .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "s" "r"}
   .aside{position:static}
   .hero-in{grid-template-columns:1fr}
-  .hero-fig{max-width:560px}
+  .hero-fig{max-width:600px}
   body.has-result .mbar.on{display:flex}
-  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.12)}
-  .mbar .btn{border-color:var(--accent);background:var(--accent);color:#fff}
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:rgba(18,22,31,.88);backdrop-filter:saturate(140%) blur(12px);-webkit-backdrop-filter:saturate(140%) blur(12px);border-top:1px solid var(--line)}
+  .mbar strong{color:var(--gold)}
+  .mbar .btn{border-color:var(--gold);background:var(--gold);color:var(--ink)}
 }
-@media(max-width:600px){
+@media(max-width:900px){.steps{grid-template-columns:1fr}}
+@media(max-width:720px){
+  .burger{display:grid}
+  .nav{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:rgba(18,22,31,.97);border-bottom:1px solid var(--line);padding:8px max(4vw,16px) 16px}
+  .nav.open{display:flex}
+  .nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+  .nav .deadline{padding-top:12px}
+  .versus{grid-template-columns:1fr}
+  .section .card,.step{padding:20px}
+}
+@media(max-width:560px){
   .finder-row{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr}
-  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .checks{grid-template-columns:1fr}
   table{font-size:13px}
   .fig{height:210px}
+  .brand span{font-size:15px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  #hood,.watermark,.site-header,.hero-in>div>.finder,.mbar,footer,#disclosureCard,.btn,label[for=ownerName],#ownerName{display:none!important}
+  body{background:#fff;color:#000;font-size:12px}
+  .panel,.aside .panel{background:#fff;border:1px solid #999;box-shadow:none;break-inside:avoid}
+  .layout{display:block!important}.layout>*{margin-bottom:12px}
+  *{color:#000!important}
+  th{background:#eee}
+  .details.more>*{display:block}
+}
 </style>
 </head>
 <body>
@@ -171,58 +261,105 @@ footer p{margin:0 0 6px;max-width:80ch}
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 1112 0c0 5.4-6 11-6 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2" fill="currentColor"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-house" viewBox="0 0 64 64"><path d="M8 30L32 9l24 21" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 25v29h36V25" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M27 54V39h10v15" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M44 17V9h6v13" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></symbol>
 </svg>
+<canvas id="hood" aria-hidden="true"></canvas>
+<svg class="watermark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-house"/></svg>
 
-<header class="hero">
+<header class="site-header" id="siteHeader">
   <div class="wrap topbar">
-    <a class="brand" href="./">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ff4f00"/><path d="M6 19h16M9 19v-3M12 19v-5M15 19v-3M18 19v-4" stroke="#111214" stroke-width="2" stroke-linecap="round"/><path d="M14 6l3 4h-6z" fill="#111214"/></svg>
-      <span>Texas Property Tax Protest Helper</span>
-    </a>
-    <div class="deadline">Protest deadline: <b>May 15</b> or 30 days after your notice</div>
-  </div>
-  <div class="wrap hero-in">
-    <div>
-      <h1>Is your home appraised higher than similar homes nearby?</h1>
-      <p class="lede">Look up your property, see how its appraisal compares with similar homes the same district valued, and download a protest letter built from the district's own numbers. Free, and nothing you type leaves your browser.</p>
-      <form class="finder" id="finder" autocomplete="off">
-        <div class="finder-row">
-          <div class="field"><label class="sr" for="countySelect">County</label><select id="countySelect"></select></div>
-          <div class="field">
-            <label class="sr" for="searchInput">Address or account number</label>
-            <svg class="icon" width="20" height="20"><use href="#i-search"/></svg>
-            <input type="text" id="searchInput" placeholder="Street address or account number" autocomplete="off" inputmode="search">
-          </div>
-        </div>
-        <p class="hint" id="searchHint">Type at least 3 characters, for example 4218 Maple Ridge.</p>
-        <div class="results" id="searchResults" role="listbox"></div>
-      </form>
-    </div>
-    <div class="hero-fig" aria-hidden="true">
-      <svg viewBox="0 0 560 300">
-        <rect x="0" y="0" width="560" height="300" rx="18" fill="#1d1f22"/>
-        <text x="28" y="44" fill="#a7adb5" font-size="14">Similar homes nearby, adjusted to match yours</text>
-        <line x1="28" y1="200" x2="532" y2="200" stroke="#3a3e44" stroke-width="2"/>
-        <g stroke="#3a3e44" stroke-width="2"><line x1="28" y1="200" x2="28" y2="212"/><line x1="154" y1="200" x2="154" y2="212"/><line x1="280" y1="200" x2="280" y2="212"/><line x1="406" y1="200" x2="406" y2="212"/><line x1="532" y1="200" x2="532" y2="212"/></g>
-        <g fill="#c9ced4">
-          <circle cx="92" cy="186" r="8"/><circle cx="128" cy="186" r="8"/><circle cx="150" cy="186" r="8"/><circle cx="150" cy="166" r="8"/><circle cx="182" cy="186" r="8"/><circle cx="200" cy="166" r="8"/><circle cx="214" cy="186" r="8"/><circle cx="236" cy="186" r="8"/><circle cx="236" cy="166" r="8"/><circle cx="236" cy="146" r="8"/><circle cx="262" cy="186" r="8"/><circle cx="270" cy="166" r="8"/><circle cx="296" cy="186" r="8"/><circle cx="322" cy="186" r="8"/><circle cx="356" cy="186" r="8"/>
-        </g>
-        <rect x="236" y="96" width="196" height="104" fill="#ff4f00" opacity=".14"/>
-        <line x1="236" y1="84" x2="236" y2="200" stroke="#f2f3f5" stroke-width="2" stroke-dasharray="5 5"/>
-        <text x="228" y="78" fill="#f2f3f5" font-size="14" text-anchor="end">Median of similar homes</text>
-        <line x1="432" y1="96" x2="432" y2="200" stroke="#ff4f00" stroke-width="3"/>
-        <path d="M432 214l-11 18h22z" fill="#ff4f00"/>
-        <text x="432" y="256" fill="#ff8a52" font-size="15" font-weight="600" text-anchor="middle">Your appraisal</text>
-        <text x="334" y="124" fill="#ff8a52" font-size="14" text-anchor="middle">the gap you protest</text>
-      </svg>
-    </div>
-  </div>
-  <div class="steps">
-    <div class="step"><b>Find your home</b><span>From the county appraisal district's own records.</span></div>
-    <div class="step"><b>See how it compares</b><span>Similar homes, adjusted for size, age and land, as Texas law describes.</span></div>
-    <div class="step"><b>Download your letter</b><span>A ready-to-sign PDF with the evidence attached. You file it yourself.</span></div>
+    <a class="brand" href="./"><svg width="28" height="28" aria-hidden="true"><use href="#i-house"/></svg><span>Texas Property Tax Protest Helper</span></a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span></button>
+    <nav class="nav" id="nav">
+      <a href="#how">How it works</a>
+      <a href="#why">Why it's free</a>
+      <span class="deadline">Deadline <b>May 15</b> or 30 days after notice</span>
+    </nav>
   </div>
 </header>
+
+<div class="wrap hero-in">
+  <div>
+    <p class="eyebrow">Free for Texas homeowners</p>
+    <h1>Is your home appraised <em>higher</em> than the homes next door?</h1>
+    <p class="lede">Look up your property, see how its appraisal compares with similar homes the same district valued, and download a protest letter built from the district's own numbers. Free, and nothing you type leaves your browser.</p>
+    <form class="finder" id="finder" autocomplete="off">
+      <div class="finder-row">
+        <div class="field"><label class="sr" for="countySelect">County</label><select id="countySelect"></select></div>
+        <div class="field">
+          <label class="sr" for="searchInput">Address or account number</label>
+          <svg class="icon" width="20" height="20"><use href="#i-search"/></svg>
+          <input type="text" id="searchInput" placeholder="Street address or account number" autocomplete="off" inputmode="search">
+        </div>
+      </div>
+      <p class="hint" id="searchHint">Type at least 3 characters, for example 4218 Maple Ridge.</p>
+      <div class="results" id="searchResults" role="listbox"></div>
+    </form>
+  </div>
+  <div class="hero-fig" aria-hidden="true">
+    <svg viewBox="0 0 560 300" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
+      <text x="28" y="40" fill="#6b7280" font-size="12" letter-spacing="1.2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">SIMILAR HOMES, ADJUSTED TO MATCH YOURS</text>
+      <line x1="28" y1="200" x2="532" y2="200" stroke="#262d3d" stroke-width="2"/>
+      <g stroke="#262d3d" stroke-width="2"><line x1="28" y1="200" x2="28" y2="212"/><line x1="154" y1="200" x2="154" y2="212"/><line x1="280" y1="200" x2="280" y2="212"/><line x1="406" y1="200" x2="406" y2="212"/><line x1="532" y1="200" x2="532" y2="212"/></g>
+      <g fill="#ece8df" opacity=".55">
+        <circle cx="92" cy="186" r="8"/><circle cx="128" cy="186" r="8"/><circle cx="150" cy="186" r="8"/><circle cx="150" cy="166" r="8"/><circle cx="182" cy="186" r="8"/><circle cx="200" cy="166" r="8"/><circle cx="214" cy="186" r="8"/><circle cx="236" cy="186" r="8"/><circle cx="236" cy="166" r="8"/><circle cx="236" cy="146" r="8"/><circle cx="262" cy="186" r="8"/><circle cx="270" cy="166" r="8"/><circle cx="296" cy="186" r="8"/><circle cx="322" cy="186" r="8"/><circle cx="356" cy="186" r="8"/>
+      </g>
+      <rect x="236" y="96" width="196" height="104" fill="#e9b949" opacity=".1"/>
+      <line x1="236" y1="84" x2="236" y2="200" stroke="#8b7ff0" stroke-width="2" stroke-dasharray="5 5"/>
+      <text x="228" y="78" fill="#8b7ff0" font-size="14" font-weight="600" text-anchor="end">Median of similar homes</text>
+      <line x1="432" y1="96" x2="432" y2="200" stroke="#e9b949" stroke-width="3"/>
+      <path d="M432 214l-11 18h22z" fill="#e9b949"/>
+      <text x="432" y="256" fill="#e9b949" font-size="15" font-weight="700" text-anchor="middle">Your appraisal</text>
+      <text x="334" y="124" fill="#e9b949" font-size="14" text-anchor="middle" font-style="italic">the gap you protest</text>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap landing">
+  <div class="kpis">
+    <div class="kpi"><div class="v num" id="kpiCounties">—</div><div class="label">Counties covered</div></div>
+    <div class="kpi"><div class="v num">$0</div><div class="label">Cost, and no share of savings</div></div>
+    <div class="kpi"><div class="v num">0</div><div class="label">Accounts or sign-ups</div></div>
+    <div class="kpi"><div class="v num">0</div><div class="label">Cookies</div></div>
+  </div>
+
+  <section class="section" id="how">
+    <p class="eyebrow">How it works</p>
+    <h2>Three steps, about five minutes</h2>
+    <p class="intro">Texas law lets you protest if your home is appraised unequally compared with similar homes (Texas Tax Code §42.26). This tool does that comparison for you.</p>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><b>Find your home</b><span>From the county appraisal district's own records.</span></div>
+      <div class="step"><span class="n">02</span><b>See how it compares</b><span>Similar homes, adjusted for size, age and land, as Texas law describes.</span></div>
+      <div class="step"><span class="n">03</span><b>Download your letter</b><span>A ready-to-sign PDF with the evidence attached. You file it yourself.</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="why">
+    <p class="eyebrow">Why it's free</p>
+    <h2>Do it yourself, keep all of the savings</h2>
+    <p class="intro">Protest companies file for you and usually charge a percentage of what you save. If you'd rather file yourself, the evidence they use is public, and this tool puts it together for you.</p>
+    <div class="versus">
+      <div class="card lift">
+        <h3>A protest company</h3>
+        <div class="label">They file for you</div>
+        <ul>
+          <li>Usually a share of your tax savings, every year you win</li>
+          <li>You sign an agent authorization form for your property</li>
+        </ul>
+      </div>
+      <div class="card lift ours">
+        <h3>This tool</h3>
+        <div class="label">You file, with the evidence ready</div>
+        <ul>
+          <li>Free, with no share of your savings</li>
+          <li>No account; nothing you type leaves your browser</li>
+          <li>See every comparable home and adjustment before you file</li>
+          <li>No letter is offered when the numbers don't support one</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
 
 <div class="loading" id="loading"><span class="spinner"></span><p>Finding your property and similar homes…</p></div>
 
@@ -410,6 +547,7 @@ fetchJSON('counties.json').then(list => {
     sel.appendChild(o);
   });
   if (list.length) { sel.value = list[0].id; setCounty(list[0].id); }
+  $('kpiCounties').textContent = list.length;
 });
 $('countySelect').addEventListener('change', function() { setCounty(this.value); });
 $('finder').addEventListener('submit', e => e.preventDefault());
@@ -782,10 +920,10 @@ function drawChart() {
     '" fill="var(--accent)" opacity=".12"/>' : '';
   const refAnchor = anchor(xr, over ? 'end' : 'start');
   const refX = refAnchor === 'end' ? xr - 6 : refAnchor === 'start' ? xr + 6 : xr;
-  svg.style.color = 'var(--ink)';
+  svg.style.color = 'var(--paper)';
   svg.innerHTML = gap + '<line x1="' + L + '" x2="' + R + '" y1="' + axisY + '" y2="' + axisY + '" stroke="currentColor" opacity=".35"/>' + ticks + dots +
-    '<line x1="' + xr + '" x2="' + xr + '" y1="12" y2="' + axisY + '" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>' +
-    '<text x="' + refX + '" y="12" dy=".8em" text-anchor="' + refAnchor + '" font-size="13" font-weight="600" fill="currentColor">' + esc(refLabel) + '</text>' +
+    '<line x1="' + xr + '" x2="' + xr + '" y1="12" y2="' + axisY + '" stroke="var(--violet)" stroke-width="2" stroke-dasharray="5 5"/>' +
+    '<text x="' + refX + '" y="12" dy=".8em" text-anchor="' + refAnchor + '" font-size="13" font-weight="600" fill="var(--violet)">' + esc(refLabel) + '</text>' +
     '<line x1="' + xv + '" x2="' + xv + '" y1="' + Math.max(top, 18) + '" y2="' + axisY + '" stroke="var(--accent)" stroke-width="3"/>' +
     '<path d="M' + xv + ' ' + (axisY + 26) + 'l-8 12h16z" fill="var(--accent)"/>' +
     '<text x="' + xv + '" y="' + (H - 2) + '" text-anchor="' + anchor(xv, 'middle') + '" font-size="13" font-weight="600" fill="var(--accent-ink)">Yours ' + fmt(val) + '</text>';
@@ -798,6 +936,77 @@ document.addEventListener('change', function(e) {
   if (e.target.classList.contains('disc-check')) updateProtest();
 });
 $('discOther').addEventListener('input', updateProtest);
+
+// Header: border once scrolled; mobile menu.
+const header = $('siteHeader'), burger = $('burger'), nav = $('nav');
+const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
+window.addEventListener('scroll', onScroll, {passive: true}); onScroll();
+burger.addEventListener('click', () => {
+  const open = burger.getAttribute('aria-expanded') !== 'true';
+  burger.setAttribute('aria-expanded', open); nav.classList.toggle('open', open);
+});
+nav.addEventListener('click', e => { if (e.target.closest('a')) { burger.setAttribute('aria-expanded', 'false'); nav.classList.remove('open'); } });
+
+// Background: a quiet neighbourhood. Gold homes drift, nearby homes link up like
+// comparables, and every couple of seconds one home "compares" itself and the
+// glow passes to its neighbours. Off for reduced motion and hidden tabs.
+(function hood() {
+  const cv = $('hood'), ctx = cv.getContext('2d');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const N = 50, LINK = 150, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0, nodes = [], raf = 0, lastFire = 0;
+  function size() {
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function seed() {
+    nodes = Array.from({length: N}, () => ({x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .18, vy: (Math.random() - .5) * .18, glow: 0}));
+  }
+  function fire(now) {
+    const src = nodes[Math.floor(Math.random() * N)]; src.glow = 1;
+    nodes.forEach(n => {
+      const d = Math.hypot(n.x - src.x, n.y - src.y);
+      if (n !== src && d < LINK) setTimeout(() => { n.glow = Math.max(n.glow, .7); }, d * 3);
+    });
+    lastFire = now;
+  }
+  function frame(now) {
+    ctx.clearRect(0, 0, W, H);
+    for (const n of nodes) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < -20) n.x = W + 20; else if (n.x > W + 20) n.x = -20;
+      if (n.y < -20) n.y = H + 20; else if (n.y > H + 20) n.y = -20;
+      n.glow *= .965;
+    }
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d > LINK) continue;
+      const g = Math.max(a.glow, b.glow);
+      ctx.strokeStyle = 'rgba(233,185,73,' + ((1 - d / LINK) * (.08 + g * .35)).toFixed(3) + ')';
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (const n of nodes) {
+      if (n.glow > .05) {
+        ctx.fillStyle = 'rgba(233,185,73,' + (n.glow * .18).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(n.x, n.y, 4 + n.glow * 10, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(233,185,73,' + (.28 + n.glow * .6).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(n.x, n.y, 1.8 + n.glow * 1.5, 0, 7); ctx.fill();
+    }
+    if (now - lastFire > 2000) fire(now);
+    raf = requestAnimationFrame(frame);
+  }
+  function drawStill() { cancelAnimationFrame(raf); raf = 0; frame(0); cancelAnimationFrame(raf); raf = 0; }
+  function start() {
+    cancelAnimationFrame(raf); raf = 0;
+    if (still.matches) drawStill(); else if (!document.hidden) raf = requestAnimationFrame(frame);
+  }
+  size(); seed(); start();
+  window.addEventListener('resize', () => { size(); if (still.matches) drawStill(); });
+  document.addEventListener('visibilitychange', start);
+  still.addEventListener('change', start);
+})();
 </script>
 <script src="js/pdf-fonts.js"></script>
 <script src="js/pdf.js"></script>
