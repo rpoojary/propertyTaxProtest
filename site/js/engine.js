@@ -241,6 +241,18 @@
 
   function effYear(p, useEff) { return useEff ? p.eff_year_built : p.year_built; }
 
+  // Full baths plus half a bath per half bath; null when not published (app/equity.py bath_count).
+  function bathCount(p) { return p.full_baths == null ? null : p.full_baths + (p.half_baths || 0) / 2; }
+
+  // [bedsLow, bedsHigh, bathsLow, bathsHigh]; a pair is null when the subject's count is unknown.
+  // Bands default to 1 for data exported before they were added to meta.params.
+  function roomRanges(s, params) {
+    var beds = s.beds, baths = bathCount(s);
+    var bb = params.beds_band == null ? 1 : params.beds_band, tb = params.baths_band == null ? 1 : params.baths_band;
+    return (beds == null ? [null, null] : [Math.max(beds - bb, 0), beds + bb])
+      .concat(baths == null ? [null, null] : [Math.max(baths - tb, 0), baths + tb]);
+  }
+
   function adjust(s, c, useEff, params) {
     var impr = c.improvement_val, sqft = c.living_sqft, rate = impr / sqft;
     var size = (s.living_sqft - sqft) * rate;
@@ -253,11 +265,12 @@
 
   function candidateFilter(s, params) {
     var useEff = s._use_effective, year = effYear(s, useEff), sqft = s.living_sqft, cat = category(s);
-    var lo = sqft * (1 - params.sqft_band), hi = sqft * (1 + params.sqft_band);
+    var lo = sqft * (1 - params.sqft_band), hi = sqft * (1 + params.sqft_band), rr = roomRanges(s, params);
     return function (p) {
       return p.account !== s.account && p.appraised_val > 0 && p.improvement_val > 0 &&
         between(p.living_sqft, lo, hi) && between(effYear(p, useEff), year - params.year_band, year + params.year_band) &&
-        category(p) === cat && (!s.quality || p.quality === s.quality) && (!s.condition || p.condition === s.condition);
+        category(p) === cat && (!s.quality || p.quality === s.quality) && (!s.condition || p.condition === s.condition) &&
+        (rr[0] == null || between(p.beds, rr[0], rr[1])) && (rr[2] == null || between(bathCount(p), rr[2], rr[3]));
     };
   }
 
@@ -311,11 +324,14 @@
   };
 
   function rank(s, rows, useEff) {
-    var year = effYear(s, useEff);
+    var year = effYear(s, useEff), beds = s.beds, baths = bathCount(s);
     function score(r) {
       var d = r.distance_mi || 0;
       var other = s.nbhd && r.nbhd !== s.nbhd ? 1 : 0;
-      return other + d + Math.abs(r.living_sqft - s.living_sqft) / s.living_sqft * 2 + Math.abs(effYear(r, useEff) - year) / 10;
+      var rb = bathCount(r);
+      var rooms = ((beds != null && r.beds != null ? Math.abs(r.beds - beds) : 0) +
+                   (baths != null && rb != null ? Math.abs(rb - baths) : 0)) / 2;
+      return other + d + Math.abs(r.living_sqft - s.living_sqft) / s.living_sqft * 2 + Math.abs(effYear(r, useEff) - year) / 10 + rooms;
     }
     return rows.map(function (r) { return [score(r), r]; }).sort(function (a, b) {
       return a[0] - b[0] || (a[1].account < b[1].account ? -1 : a[1].account > b[1].account ? 1 : 0);
@@ -332,7 +348,7 @@
     return this.findEquityComps(s, params).then(function (res) {
       var rows = res[0], how = res[1];
       if (useEff) rows = rows.filter(function (r) { return r.eff_year_built; });
-      var comps = rank(s, rows, useEff).slice(0, params.max_comps);
+      var comps = rank(s, rows, useEff).slice(0, params.max_comps), rr = roomRanges(s, params);
       comps.forEach(function (c) { Object.assign(c, adjust(s, c, useEff, params)); });
       var out = {
         available: comps.length >= params.min_comps, params: params, search: how,
@@ -341,7 +357,8 @@
           condition: s.condition == null ? null : s.condition,
           sqft_low: pyRound(s.living_sqft * (1 - params.sqft_band)), sqft_high: pyRound(s.living_sqft * (1 + params.sqft_band)),
           year_basis: useEff ? 'effective year built' : 'year built',
-          year_low: effYear(s, useEff) - params.year_band, year_high: effYear(s, useEff) + params.year_band
+          year_low: effYear(s, useEff) - params.year_band, year_high: effYear(s, useEff) + params.year_band,
+          beds_low: rr[0], beds_high: rr[1], baths_low: rr[2], baths_high: rr[3]
         },
         candidates_found: rows.length, comps: comps
       };
@@ -414,6 +431,14 @@
     if (c.sqft_low != null) parts.push(fmt.int(c.sqft_low) + '–' + fmt.int(c.sqft_high) + ' sq ft living area');
     if (c.deed_since) parts.push('deed recorded on or after ' + c.deed_since);
     return parts.join(', ');
+  }
+
+  // ', 3–5 bedrooms, 3–5 baths (...)' from equity criteria; '' when not published (app/letter.py rooms_text).
+  function roomsText(cr) {
+    var out = '';
+    if (cr.beds_low != null) out += ', ' + cr.beds_low + '–' + cr.beds_high + ' bedrooms';
+    if (cr.baths_low != null) out += ', ' + cr.baths_low + '–' + cr.baths_high + ' baths (two half baths counted as one full bath)';
+    return out;
   }
 
   function p() {
@@ -491,7 +516,7 @@
       blocks.push({ t: 'h2', text: 'Evidence ' + n + ': Comparable properties, appropriately adjusted' },
         p('I selected the ' + eq.count + ' most similar properties ' + where + ' in the same property category' +
           (grades ? ' and the same ' + grades : '') + ', with ' + fmt.int(cr.sqft_low) + '–' + fmt.int(cr.sqft_high) +
-          ' sq ft of living area and ' + cr.year_basis + ' between ' + cr.year_low + ' and ' + cr.year_high +
+          ' sq ft of living area' + roomsText(cr) + ' and ' + cr.year_basis + ' between ' + cr.year_low + ' and ' + cr.year_high +
           ". Each comparable's appraised value is adjusted to my property: living area at the comparable's own improvement " +
           'value per square foot; age at ' + fmt.fixed(prm.age_rate * 100, 1) + '% of its improvement value per year of ' +
           'difference; land by the difference in appraised land value.'),
@@ -504,7 +529,7 @@
             'appropriately adjusted (Texas Tax Code §41.43(b)(3)). This comparison:'),
           p(['Number:', true], ' uses ' + eq.count + ' properties ' + where + '.'),
           p(['Comparability:', true], ' each is in the same property category' + (grades ? ' and the same ' + grades : '') +
-            ' as mine, with ' + fmt.int(cr.sqft_low) + '–' + fmt.int(cr.sqft_high) + ' sq ft of living area and ' +
+            ' as mine, with ' + fmt.int(cr.sqft_low) + '–' + fmt.int(cr.sqft_high) + ' sq ft of living area' + roomsText(cr) + ' and ' +
             cr.year_basis + ' between ' + cr.year_low + ' and ' + cr.year_high + '.'),
           p(['Adjustments:', true], ' each value is adjusted for differences in living area, age and land ' +
             '(the Size adj., Age adj. and Land adj. columns above), using the district\'s own appraised ' +

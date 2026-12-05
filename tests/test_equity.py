@@ -114,3 +114,37 @@ def test_missing_subject_data(field):
 
 def test_distance():
     assert equity.distance_mi(32.89, -96.94, 32.89 + 1 / 69.0, -96.94) == pytest.approx(1.0, rel=0.01)
+
+
+def test_bath_count_counts_two_half_baths_as_one_full():
+    assert equity.bath_count({"full_baths": 3, "half_baths": 2}) == 4
+    assert equity.bath_count({"full_baths": 2, "half_baths": 1}) == 2.5
+    assert equity.bath_count({"full_baths": 2, "half_baths": None}) == 2
+    assert equity.bath_count({"full_baths": None, "half_baths": 1}) is None
+
+
+def test_comparables_match_bedrooms_and_baths_within_one():
+    def rooms(h, beds, full, half):
+        h.update(beds=beds, full_baths=full, half_baths=half)
+        return h
+    subject = rooms(home("SUBJ"), 4, 3, 2)                                  # 4 bed, 4 baths
+    keep = [rooms(home(f"K{i}", dlat_mi=0.1), b, f, hf) for i, (b, f, hf) in enumerate(
+        [(4, 3, 2), (4, 4, 0), (3, 3, 0), (5, 4, 2), (4, 2, 2)])]          # baths 4, 4, 3, 5, 3
+    drop = [rooms(home("D1", dlat_mi=0.1), 6, 3, 2),                        # 6 bedrooms
+            rooms(home("D2", dlat_mi=0.1), 4, 2, 1),                        # 2.5 baths
+            rooms(home("D3", dlat_mi=0.1), None, None, None)]               # rooms not published
+    db = make_db([subject] + keep + drop)
+    out = equity.analyze(db, subject_of(db))
+    assert sorted(c["account"] for c in out["comps"]) == sorted(h["account"] for h in keep)
+    assert out["comps"][0]["account"] in ("K0", "K1")                       # exact matches rank first
+    c = out["criteria"]
+    assert (c["beds_low"], c["beds_high"], c["baths_low"], c["baths_high"]) == (3, 5, 3, 5)
+
+
+def test_rooms_ignored_when_subject_has_none_published():
+    s = home("SUBJ")
+    s.update(beds=None, full_baths=None, half_baths=None)
+    others = [home(f"C{i}", dlat_mi=0.1) for i in range(5)]
+    db = make_db([s] + others)
+    out = equity.analyze(db, subject_of(db))
+    assert out["count"] == 5 and out["criteria"]["beds_low"] is None
