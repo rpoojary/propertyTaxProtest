@@ -155,6 +155,19 @@ def build(cfg, subject, equity, sets, owner, today=None):
             p(f"The median of the {eq['count']} adjusted values is ", (money(eq["median_adjusted"]), True),
               f" (unadjusted median {money(eq['unadjusted_median'])}). {verdict}"),
         ]
+        if eq["supports_reduction"]:
+            blocks += [
+                p("An unequal appraisal is judged against a reasonable number of comparable properties, "
+                  "appropriately adjusted (Texas Tax Code §41.43(b)(3)). This comparison:"),
+                p(("Number:", True), f" uses {eq['count']} properties {where}."),
+                p(("Comparability:", True), " each is in the same property category"
+                  + (f" and the same {grades}" if grades else "")
+                  + f" as mine, with {cr['sqft_low']:,}–{cr['sqft_high']:,} sq ft of living area and "
+                  f"{cr['year_basis']} between {cr['year_low']} and {cr['year_high']}."),
+                p(("Adjustments:", True), " each value is adjusted for differences in living area, age and land "
+                  "(the Size adj., Age adj. and Land adj. columns above), using the district's own appraised "
+                  "improvement and land values."),
+            ]
         n += 1
 
     for key, title in SET_TITLES.items():
