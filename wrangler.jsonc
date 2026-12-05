@@ -1,0 +1,9 @@
+// Cloudflare Worker that serves site/ as static files (no server code).
+// Deployed by .github/workflows/deploy.yml after the data is exported.
+{
+  "name": "txprotest",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site"
+  }
+}

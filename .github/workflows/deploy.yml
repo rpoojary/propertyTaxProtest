@@ -1,13 +1,14 @@
 name: Deploy static site
 
 # Downloads the county exports, builds the county DBs, exports site/data and
-# publishes site/ to Cloudflare Pages. Runs monthly and on demand.
+# publishes site/ as a Cloudflare Worker with static assets (wrangler.jsonc).
+# Runs monthly and on demand.
 #
 # One-time setup (repository Settings -> Secrets and variables -> Actions):
-#   secrets   CLOUDFLARE_API_TOKEN   token with "Cloudflare Pages: Edit"
+#   secrets   CLOUDFLARE_API_TOKEN   token with "Account > Workers Scripts: Edit"
 #             CLOUDFLARE_ACCOUNT_ID
-#   variable  CF_PAGES_PROJECT       Pages project name (create it once in the
-#                                    Cloudflare dashboard as a "Direct Upload" project)
+# The first deploy creates the Worker named in wrangler.jsonc; it is served at
+# https://<name>.<account-subdomain>.workers.dev.
 
 on:
   workflow_dispatch:
@@ -39,15 +40,14 @@ jobs:
         run: for c in dallas collin tarrant denton; do python pipeline/build_db.py "$c"; done
       - name: Export static data
         run: python pipeline/export_static.py
-      - name: Check Cloudflare Pages limits (20,000 files, 25 MiB each)
+      - name: Check Cloudflare static asset limits (20,000 files, 25 MiB each)
         run: |
           files=$(find site -type f | wc -l); echo "files: $files"
           test "$files" -lt 20000
           test -z "$(find site -type f -size +25M)"
-      - name: Publish to Cloudflare Pages
+      - name: Publish to Cloudflare Workers
         if: env.HAS_CLOUDFLARE == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy site --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy

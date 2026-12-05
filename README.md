@@ -18,7 +18,8 @@ bedroom/bath counts, so its comparisons match on size only.
 - **Static site (production):** `site/` is plain HTML/JS plus JSON data; the
   comparison, the equity analysis and the PDF letter all run in the visitor's
   browser. No server, no database, nothing the owner types is sent anywhere.
-  Hosted on Cloudflare Pages (`.github/workflows/deploy.yml`).
+  Hosted as a Cloudflare Worker with static assets (`wrangler.jsonc`,
+  `.github/workflows/deploy.yml`).
 - **Flask app (reference and development):** `app/` serves the same features
   from the county DBs and produces the PDF with reportlab. The static engine
   (`site/js/engine.js`) is checked against it by `tests/test_static_parity.py`.
@@ -100,10 +101,10 @@ UPDATE_GOLDEN=1 pytest tests/test_golden.py && git diff tests/golden
 
 `.github/workflows/deploy.yml` (monthly and on demand) downloads the county
 data, builds the DBs, runs the tests, exports `site/data` and publishes
-`site/` to Cloudflare Pages. One-time setup: create a Pages project (Direct
-Upload) in Cloudflare, then add repository secrets `CLOUDFLARE_API_TOKEN`
-(Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`, and a repository variable
-`CF_PAGES_PROJECT` with the project name. Without the secrets the workflow
+`site/` as the Cloudflare Worker named in `wrangler.jsonc` (static assets
+only, free plan). One-time setup: add repository secrets `CLOUDFLARE_API_TOKEN`
+(Account > Workers Scripts: Edit) and `CLOUDFLARE_ACCOUNT_ID`. The first run
+creates the Worker at `https://txprotest.<account-subdomain>.workers.dev`. Without the secrets the workflow
 still builds and checks everything but skips publishing.
 
 ## Database
