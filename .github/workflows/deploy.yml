@@ -35,9 +35,21 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check . && pytest -q
       - name: Download county data
-        run: python scripts/fetch_data.py
+        # A county whose files fail to download is skipped by the next step;
+        # the others still publish.
+        run: python scripts/fetch_data.py || echo "::warning::Some county downloads failed; see the log above"
       - name: Build county databases
-        run: for c in dallas collin tarrant denton; do python pipeline/build_db.py "$c"; done
+        run: |
+          built=0
+          for c in dallas collin tarrant denton; do
+            if python pipeline/build_db.py "$c"; then
+              built=$((built + 1))
+            else
+              echo "::warning::$c was not built and is left out of this deploy"
+              rm -f "data/$c/app.db"
+            fi
+          done
+          test "$built" -gt 0
       - name: Export static data
         run: python pipeline/export_static.py
       - name: Check Cloudflare static asset limits (20,000 files, 25 MiB each)

@@ -63,7 +63,7 @@ denton:
   tax_year: 2026
   date_format: "%Y-%m-%d"
   adapter: denton
-  source: data/denton/raw/nightly_appraisals_2026_Certified.zip
+  source: data/denton/raw/nightly_appraisals_2026_Certified.csv
   details: data/denton/raw/2026_CERTIFIED_DATA_REAL.zip
   parcels: data/denton/raw/parcels_2023.zip
   parcels_key: prop_id

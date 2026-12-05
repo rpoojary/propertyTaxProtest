@@ -1,7 +1,7 @@
 """Denton CAD -> canonical tables.
 
 Sources (see docs/data-sources.md):
-  source   nightly_appraisals_<year>_Certified.zip: one CSV row per parcel
+  source   nightly_appraisals_<year>_Certified.csv (or .zip): one CSV row per parcel
            and owner (multi-owner rows repeat the full value)
   details  <year> CERTIFIED DATA - REAL.zip: True Prodigy fixed-width export.
            APPRAISAL_INFO gives the neighborhood code (hood_cd);

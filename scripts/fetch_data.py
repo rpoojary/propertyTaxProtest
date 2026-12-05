@@ -70,7 +70,7 @@ MANIFEST = {
     ],
     "denton": [
         ("nightly_appraisals.zip", DENTON + "gis/nightly_appraisals.zip"),
-        ("nightly_appraisals_2026_Certified.zip", DENTON + "gis/nightly_appraisals_2026_Certified.zip"),
+        ("nightly_appraisals_2026_Certified.csv", DENTON + "gis/nightly_appraisals_2026_Certified.csv"),
         ("DCAD_Schema_2026.xlsx", DENTON + "gis/DCAD_Schema_2026.xlsx"),
         ("schema.ini", DENTON + "gis/schema.ini"),
         ("StateCodeDesc.pdf", DENTON + "gis/StateCodeDesc.pdf"),
