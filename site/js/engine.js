@@ -498,6 +498,18 @@
         { t: 'table', rows: rows, widths: [1.55, 0.45, 0.5, 0.4, 0.75, 0.7, 0.65, 0.7, 0.75], highlight: [1, rows.length - 1] },
         p('The median of the ' + eq.count + ' adjusted values is ', [money(eq.median_adjusted), true],
           ' (unadjusted median ' + money(eq.unadjusted_median) + '). ' + verdict));
+      if (eq.supports_reduction) {
+        blocks.push(
+          p('An unequal appraisal is judged against a reasonable number of comparable properties, ' +
+            'appropriately adjusted (Texas Tax Code §41.43(b)(3)). This comparison:'),
+          p(['Number:', true], ' uses ' + eq.count + ' properties ' + where + '.'),
+          p(['Comparability:', true], ' each is in the same property category' + (grades ? ' and the same ' + grades : '') +
+            ' as mine, with ' + fmt.int(cr.sqft_low) + '–' + fmt.int(cr.sqft_high) + ' sq ft of living area and ' +
+            cr.year_basis + ' between ' + cr.year_low + ' and ' + cr.year_high + '.'),
+          p(['Adjustments:', true], ' each value is adjusted for differences in living area, age and land ' +
+            '(the Size adj., Age adj. and Land adj. columns above), using the district\'s own appraised ' +
+            'improvement and land values.'));
+      }
       n += 1;
     }
 
