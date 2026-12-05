@@ -10,6 +10,8 @@ name: Deploy static site
 #                 the box unticked: reuses the newest "site-data" artifact, so
 #                 a design change goes live in about a minute. Falls back to a
 #                 full refresh when no artifact exists.
+# In a full refresh, a county whose download or build fails keeps its data
+# from the last saved artifact instead of disappearing from the site.
 #
 # One-time setup (repository Settings -> Secrets and variables -> Actions):
 #   secrets   CLOUDFLARE_API_TOKEN   token with "Account > Workers Scripts: Edit"
@@ -49,18 +51,25 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Reuse the last county data (site-only deploys)
-        id: reuse
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.refresh_data)
+      - name: Fetch the last saved county data
+        # Site-only deploys publish it as is. Full refreshes use it as a
+        # fallback for any county whose download or build fails this time.
+        id: prev
         run: |
           run_id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=site-data&per_page=20" \
             --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty')
-          if [ -n "$run_id" ] && gh run download "$run_id" --repo "${{ github.repository }}" -n site-data -D site/data; then
-            echo "Reusing county data from run $run_id"
-            echo "hit=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$run_id" ] && gh run download "$run_id" --repo "${{ github.repository }}" -n site-data -D "$RUNNER_TEMP/prev-data"; then
+            echo "Found county data from run $run_id"
+            echo "found=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::No saved county data found; doing a full refresh"
+            echo "::notice::No saved county data found"
           fi
+      - name: Reuse the last county data (site-only deploys)
+        id: reuse
+        if: steps.prev.outputs.found == 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.refresh_data))
+        run: |
+          mkdir -p site/data && cp -r "$RUNNER_TEMP/prev-data/." site/data/
+          echo "hit=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -85,10 +94,13 @@ jobs:
               rm -f "data/$c/app.db"
             fi
           done
-          test "$built" -gt 0
+          test "$built" -gt 0 || test "${{ steps.prev.outputs.found }}" = "true"
       - name: Export static data
         if: steps.reuse.outputs.hit != 'true'
-        run: python pipeline/export_static.py
+        run: |
+          keep=""
+          if [ "${{ steps.prev.outputs.found }}" = "true" ]; then keep="--keep-from $RUNNER_TEMP/prev-data"; fi
+          python pipeline/export_static.py $keep
       - name: Save county data for site-only deploys
         if: steps.reuse.outputs.hit != 'true'
         uses: actions/upload-artifact@v4
