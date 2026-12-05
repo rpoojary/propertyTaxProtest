@@ -141,7 +141,7 @@ attribute files, `Parcels_GeoDatabase.zip`, neighborhoods/schools/cities layers.
 | File | Contents |
 |---|---|
 | `gis/nightly_appraisals.zip` (63 MB) | Current (2027) roll as CSV, one row per parcel/owner, 384,308 rows. Address, `stateCodes`, `imprvActualYearBuilt`, `imprvEffYearBuilt`, `imprvMainArea`, `imprvClasses`, `land_sqft`, `ownerMarketValue`, `ownerAppraisedValue`, `deedDt`, `geoID`, `pid`. **No beds/baths, no neighborhood code.** |
-| `gis/nightly_appraisals_2026_Certified.zip` | Same layout, 2026 certified |
+| `gis/nightly_appraisals_2026_Certified.csv` (233 MB) | Same layout, 2026 certified. Served as a plain CSV since late 2026; the earlier `.zip` returns 404. |
 | `gis/nightly_geodatabase.gdb.zip` (410 MB) | Parcels and subdivisions joined to appraisal data, file geodatabase, updated weekly |
 | `gis/DCAD_Schema_2026.xlsx`, `gis/schema.ini` | Field schema for the nightly CSV/geodatabase |
 | `2026/CertifiedDataReal/2026 CERTIFIED DATA - REAL.zip` (781 MB, ~12 GB unzipped) | Full True Prodigy "Legacy 8.0" fixed-width export at certification |
