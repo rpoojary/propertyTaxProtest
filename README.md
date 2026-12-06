@@ -102,10 +102,31 @@ UPDATE_GOLDEN=1 pytest tests/test_golden.py && git diff tests/golden
 `.github/workflows/deploy.yml` (monthly and on demand) downloads the county
 data, builds the DBs, runs the tests, exports `site/data` and publishes
 `site/` as the Cloudflare Worker named in `wrangler.jsonc` (static assets
-only, free plan). One-time setup: add repository secrets `CLOUDFLARE_API_TOKEN`
+plus a small account API in `worker/`, free plan). One-time setup: add repository secrets `CLOUDFLARE_API_TOKEN`
 (Account > Workers Scripts: Edit) and `CLOUDFLARE_ACCOUNT_ID`. The first run
 creates the Worker at `https://txprotest.<account-subdomain>.workers.dev`. Without the secrets the workflow
 still builds and checks everything but skips publishing.
+
+### Google sign-in (optional)
+
+Signed-in owners keep their "Last year's protest" answers on any device
+(`worker/index.js`, D1 schema in `worker/migrations/`, page code in
+`site/js/account.js`, policy in `site/privacy.html`). It stays off, and the
+page hides it, until you set it up:
+
+1. Google Cloud console > APIs & Services > OAuth consent screen: create an
+   External app with the site's name, a support email and the privacy page
+   URL (`/privacy.html`). Scopes: only `openid` and `email` (the defaults).
+2. Credentials > Create credentials > OAuth client ID > Web application.
+   Under "Authorized JavaScript origins" add the site's URL, for example
+   `https://txprotest.<account-subdomain>.workers.dev`. No redirect URI and
+   no client secret are needed.
+3. Give the Cloudflare API token "Account > D1: Edit" as well.
+4. Add the client ID (`....apps.googleusercontent.com`) as the repository
+   variable `GOOGLE_CLIENT_ID` (Settings > Secrets and variables > Actions >
+   Variables), then run the deploy workflow. It creates the
+   `txprotest-accounts` D1 database on the first run and applies migrations
+   on every run.
 
 ## Database
 

@@ -5,3 +5,5 @@ data/
 *.part
 __pycache__/
 site/data/
+wrangler.deploy.json
+.wrangler/
