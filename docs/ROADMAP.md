@@ -133,6 +133,35 @@ counties would take coverage from ~23% to ~60% of Texans; most publish the
 same standard export Denton uses). Also there: per-unit tax rates for a
 "what this protest saves in dollars" figure.
 
+## Parked ideas (not started; decide after launch)
+Discussed December 2026. None is approved yet; each line notes cost or risk.
+- **Reminder emails** before the protest deadline and the 14-day evidence
+  date. Needs a domain that can send mail (workers.dev cannot), a mail
+  provider, an opt-in/unsubscribe flow, and a privacy page update.
+- **Tax bill and savings in dollars:** "Who taxes your home" table and "this
+  protest saves about $X a year" from per-unit taxable values × published
+  rates. Data notes in `docs/county-expansion.md`. Low cost; rates change
+  yearly.
+- **AI readability:** `robots.txt` (allow pages, disallow `/data/` and
+  `/api/`), a short `llms.txt`, and county guide pages that assistants can
+  cite. About $0; results are computed in the browser, so assistants only
+  see static pages.
+- **Protect `/data/` from bulk scraping:** robots.txt plus Cloudflare's free
+  bot settings (block AI crawlers, Bot Fight Mode) and a rate-limit rule on
+  `/api/auth/*`. Public record and no owner names, but it is the whole
+  cleaned dataset; some districts restrict reuse.
+- **On-site AI chat:** per-question model cost (could reach hundreds of
+  dollars a month in April–May), abuse and prompt injection, and answers
+  not backed by computed data (conflicts with the no-fabricated-claims
+  rule; individualized advice nears what property tax consultants register
+  for). Not before launch.
+- **Public API / MCP server for AI agents:** turns the dataset into a free
+  bulk-query service; needs keys, quotas and a per-county data-terms check.
+  Possible paid product if commercialized.
+- **Per-home pages** (`/tx/<county>/<address-slug>`, listed under Phase 5):
+  good for search and AI traffic, but makes any home's value findable by
+  address. Owner's decision before building.
+
 ## Known issues in current code
 - Bedrooms/baths, pools and other structures are not adjusted in the equity
   grid; district values are driven mainly by living area, which is.
