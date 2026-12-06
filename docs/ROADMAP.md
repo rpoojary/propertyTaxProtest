@@ -158,6 +158,16 @@ Discussed December 2026. None is approved yet; each line notes cost or risk.
 - **Public API / MCP server for AI agents:** turns the dataset into a free
   bulk-query service; needs keys, quotas and a per-county data-terms check.
   Possible paid product if commercialized.
+- **My properties + history** (signed-in users): save any number of
+  properties (home, rentals, family), each with a yearly timeline: district
+  value and change, owner-entered protest record (notice value, how it
+  ended, final value, hearing date), and value reduced / tax saved. Last
+  year's record pre-fills "Last year's protest" automatically. Don't store
+  letters (they hold names); keep numbers and regenerate. Saving is a
+  bookmark, not proof of ownership; rentals get no homestead cap. Needs two
+  small D1 tables and a privacy-page line; a multi-year value timeline also
+  needs yearly snapshots kept at each refresh (or older certified rolls).
+  Build in two steps: list + yearly records first, timeline second.
 - **Per-home pages** (`/tx/<county>/<address-slug>`, listed under Phase 5):
   good for search and AI traffic, but makes any home's value findable by
   address. Owner's decision before building.
