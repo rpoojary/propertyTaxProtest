@@ -539,7 +539,8 @@ function updateProtest() {
   // Mirrors opinion_of_value() in app/letter.py, which builds the PDF.
   const sets = compSets();
   const eq = _equity || {};
-  const useEquity = !!(eq.available && eq.supports_reduction);
+  // The adjusted comparison decides whenever it is available; the unadjusted sets only stand in without it.
+  const useEquity = !!eq.available;
   if (!useEquity && sets.length === 0) { $('protestBox').style.display = 'none'; return; }
   _baseMedian = useEquity ? eq.median_adjusted
     : Math.round(sets.reduce((a, s) => a + s.set.stats.median, 0) / sets.length / 1000) * 1000;
