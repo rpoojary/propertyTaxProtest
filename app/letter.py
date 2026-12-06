@@ -16,6 +16,14 @@ SET_TITLES = {
 }
 
 
+# Who lowered last year's value, as the owner reports it (Texas Tax Code §41.43(a-3)).
+PRIOR_BY = {
+    "board": "the Appraisal Review Board following a protest hearing",
+    "arbitrator": "an arbitrator in binding arbitration",
+    "court": "a district court",
+}
+
+
 class NoReduction(ValueError):
     """The data does not support a lower value, so no letter is produced."""
 
@@ -36,12 +44,27 @@ def clean_owner_input(body):
             continue
         if 0 < cost < 10_000_000:
             repairs.append({"desc": str(r.get("desc") or "").strip()[:200] or "Repair", "cost": round(cost)})
-    return {"name": name, "conditions": conditions, "repairs": repairs}
+    prior = body.get("prior_order")
+    prior_order = None
+    if isinstance(prior, dict) and prior.get("by") in PRIOR_BY:
+        try:
+            value = round(float(prior.get("value") or 0))
+        except (TypeError, ValueError):
+            value = 0
+        prior_order = {"by": prior["by"], "value": value if 0 < value < 1_000_000_000 else None}
+    return {"name": name, "conditions": conditions, "repairs": repairs, "prior_order": prior_order}
 
 
 def opinion_of_value(subject, equity, sets, repair_total):
-    """Requested value and its basis. Mirrors updateProtest() in static/index.html."""
-    if equity.get("available") and equity.get("supports_reduction"):
+    """Requested value and its basis. Mirrors opinionOfValue() in site/js/engine.js.
+
+    When there are enough comparable homes for an adjusted comparison, its median
+    is the starting value even if it is not below the appraisal: the looser,
+    unadjusted comparison sets never override it. Only documented repairs can then
+    bring the request below the appraisal. The sets' medians are used only when
+    no adjusted comparison is possible.
+    """
+    if equity.get("available"):
         base, basis = equity["median_adjusted"], "equity"
     else:
         medians = [s["stats"]["median"] for s in sets.values() if s["stats"]["count"]]
@@ -83,7 +106,7 @@ def build(cfg, subject, equity, sets, owner, today=None):
             f"exceeds the median appraised value of {eq['count']} comparable properties, appropriately "
             f"adjusted, which is {money(eq['median_adjusted'])}.")
     above = [k for k in SET_TITLES if sets[k]["stats"]["count"] and val > sets[k]["stats"]["median"]]
-    if above and not grounds:
+    if above and not eq.get("available"):
         grounds.append(
             "Unequal appraisal (Texas Tax Code §41.41(a)(2)): my appraised value is higher than the median "
             "appraised value of " + "; ".join(
@@ -112,6 +135,18 @@ def build(cfg, subject, equity, sets, owner, today=None):
         p("This protest is based on the following grounds:"),
     ]
     blocks += [p(f"{i}. {g}") for i, g in enumerate(grounds, 1)]
+    prior = owner.get("prior_order")
+    if prior:
+        lowered = f" to {money(prior['value'])}" if prior.get("value") else ""
+        blocks += [
+            {"t": "h2", "text": "Burden of proof"},
+            p(f"In {c['tax_year'] - 1}, the appraised value of this property was lowered{lowered} by order of "
+              f"{PRIOR_BY[prior['by']]}. It was not determined by a written agreement between me and the appraisal "
+              "district. Under Texas Tax Code §41.43(a-3), the appraisal district therefore has the burden of "
+              "establishing the property's appraised value by clear and convincing evidence. I am filing this "
+              "letter and its evidence with the Appraisal Review Board and delivering a copy to the chief "
+              "appraiser; the dates are recorded at the end of this letter."),
+        ]
 
     yr = s.get("year_built") or "—"
     eff = f" (effective {s['eff_year_built']})" if s.get("eff_year_built") else ""
@@ -217,6 +252,15 @@ def build(cfg, subject, equity, sets, owner, today=None):
         {"t": "space", "h": 26},
         p(f"______________________________\n{owner['name']}\n{addr}"),
         {"t": "space", "h": 14},
+    ]
+    if prior:
+        blocks += [
+            {"t": "h2", "text": "Filing record"},
+            p("Filed with the Appraisal Review Board on: ________________   Method: ________________\n"
+              "Delivered to the chief appraiser on: ________________   Method: ________________"),
+            {"t": "space", "h": 10},
+        ]
+    blocks += [
         {"t": "small", "text": f"Data source: {c['cad_name']}, {c['tax_year']} appraisal roll. Prepared with a "
                                "free self-help tool; not legal or appraisal advice."},
     ]

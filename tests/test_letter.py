@@ -64,3 +64,42 @@ def test_clean_owner_input_limits():
     assert len(o["name"]) == 120 and len(o["conditions"]) == 20
     assert o["repairs"] == [{"desc": "Repair", "cost": 100}]
     assert letter.clean_owner_input({})["name"] == "Property Owner"
+
+
+def test_adjusted_comparison_overrides_looser_sets():
+    """Appraisal at or below the adjusted median: the unadjusted sets' lower medians must not produce a letter."""
+    s, eq = analysis(subject_val=395000)                       # adjusted median is 400,000
+    low = {"count": 30, "median": 300000, "low": 1, "high": 2}
+    sets = dict(NO_SETS, zip={"criteria": {"zip": "75000"}, "stats": low})
+    with pytest.raises(letter.NoReduction):
+        letter.build(CFG, s, eq, sets, letter.clean_owner_input({}))
+
+
+def test_repairs_alone_can_support_a_letter():
+    s, eq = analysis(subject_val=395000)
+    low = {"count": 30, "median": 300000, "low": 1, "high": 2}
+    sets = dict(NO_SETS, zip={"criteria": {"zip": "75000"}, "stats": low})
+    owner = letter.clean_owner_input({"repairs": [{"desc": "Foundation", "cost": "20000"}]})
+    content = letter.build(CFG, s, eq, sets, owner)
+    assert content["opinion"] == {"base": 400000, "basis": "equity", "requested": 380000, "reduction": 15000}
+    text = pdf_text(content)
+    assert "Repair costs totaling $20,000" in text
+    assert "Unequal appraisal" not in text                     # the grounds do not claim what the data does not show
+
+
+def test_prior_year_order_adds_burden_of_proof_section():
+    s, eq = analysis()
+    owner = letter.clean_owner_input({"prior_order": {"by": "board", "value": "804000"}})
+    text = " ".join(pdf_text(letter.build(CFG, s, eq, NO_SETS, owner)).split())
+    for expected in ("Burden of proof", "In 2025, the appraised value of this property was lowered to $804,000",
+                     "Appraisal Review Board following a protest hearing", "§41.43(a-3)", "clear and convincing",
+                     "Filed with the Appraisal Review Board on", "Delivered to the chief appraiser on"):
+        assert expected in text, expected
+
+
+def test_prior_order_input_is_validated():
+    assert letter.clean_owner_input({"prior_order": {"by": "agreement"}})["prior_order"] is None
+    assert letter.clean_owner_input({"prior_order": "board"})["prior_order"] is None
+    assert letter.clean_owner_input({"prior_order": {"by": "court", "value": "abc"}})["prior_order"] == \
+        {"by": "court", "value": None}
+    assert "Burden of proof" not in pdf_text(letter.build(CFG, *analysis(), NO_SETS, letter.clean_owner_input({})))

@@ -23,7 +23,8 @@ NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node not installed")
 SCRIPT = Path(__file__).parent / "js" / "parity.js"
 TODAY = date(2026, 10, 13)
-OWNER = {"owner_name": "Pat Tester", "conditions": ["Roof leaks"], "repairs": [{"desc": "Roof", "cost": "1234.5"}]}
+OWNER = {"owner_name": "Pat Tester", "conditions": ["Roof leaks"], "repairs": [{"desc": "Roof", "cost": "1234.5"}],
+         "prior_order": {"by": "board", "value": "412345.6"}}
 
 
 def python_results(db_path, cfg, accounts):

@@ -8,7 +8,8 @@ function downloadProtest() {
   var owner = ProtestEngine.cleanOwnerInput({
     owner_name: $('ownerName').value.trim(),
     conditions: getDisclosures(),
-    repairs: getRepairItems()
+    repairs: getRepairItems(),
+    prior_order: priorOrder()
   });
   var letter;
   try {

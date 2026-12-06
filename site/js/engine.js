@@ -385,6 +385,13 @@
     ['all_similar', 'All similar homes in my ZIP code']
   ];
 
+  // Who lowered last year's value, as the owner reports it (Texas Tax Code §41.43(a-3); app/letter.py PRIOR_BY).
+  var PRIOR_BY = {
+    board: 'the Appraisal Review Board following a protest hearing',
+    arbitrator: 'an arbitrator in binding arbitration',
+    court: 'a district court'
+  };
+
   function cleanOwnerInput(body) {
     body = body || {};
     var name = String(body.owner_name || '').trim().slice(0, 120) || 'Property Owner';
@@ -398,7 +405,12 @@
         repairs.push({ desc: String(r.desc || '').trim().slice(0, 200) || 'Repair', cost: pyRound(cost) });
       }
     });
-    return { name: name, conditions: conditions, repairs: repairs };
+    var prior = body.prior_order, priorOrder = null;
+    if (prior && typeof prior === 'object' && Object.prototype.hasOwnProperty.call(PRIOR_BY, prior.by)) {
+      var pv = pyRound(Number(prior.value || 0));
+      priorOrder = { by: prior.by, value: isFinite(pv) && pv > 0 && pv < 1000000000 ? pv : null };
+    }
+    return { name: name, conditions: conditions, repairs: repairs, prior_order: priorOrder };
   }
 
   function NoReduction(message) { this.name = 'NoReduction'; this.message = message; }
@@ -406,7 +418,9 @@
 
   function opinionOfValue(subject, equity, sets, repairTotal) {
     var base, basis;
-    if (equity.available && equity.supports_reduction) {
+    // The adjusted comparison, when available, is the starting value even if it is not below the
+    // appraisal; the unadjusted sets are used only without it (app/letter.py opinion_of_value).
+    if (equity.available) {
       base = equity.median_adjusted; basis = 'equity';
     } else {
       var medians = SET_TITLES.map(function (t) { return sets[t[0]].stats; })
@@ -461,7 +475,7 @@
         money(eq.median_adjusted) + '.');
     }
     var above = SET_TITLES.filter(function (t) { var st = sets[t[0]].stats; return st.count && val > st.median; });
-    if (above.length && !grounds.length) {
+    if (above.length && !eq.available) {
       grounds.push('Unequal appraisal (Texas Tax Code §41.41(a)(2)): my appraised value is higher than the median appraised value of ' +
         above.map(function (t) { var st = sets[t[0]].stats; return st.count + ' ' + t[1].toLowerCase() + ' (' + money(st.median) + ')'; }).join('; ') + '.');
     }
@@ -482,6 +496,16 @@
       p('This protest is based on the following grounds:')
     ];
     grounds.forEach(function (g, i) { blocks.push(p((i + 1) + '. ' + g)); });
+    var prior = owner.prior_order;
+    if (prior) {
+      blocks.push({ t: 'h2', text: 'Burden of proof' },
+        p('In ' + (cfg.tax_year - 1) + ', the appraised value of this property was lowered' +
+          (prior.value ? ' to ' + money(prior.value) : '') + ' by order of ' + PRIOR_BY[prior.by] +
+          '. It was not determined by a written agreement between me and the appraisal district. Under Texas Tax Code ' +
+          '§41.43(a-3), the appraisal district therefore has the burden of establishing the property\'s appraised value ' +
+          'by clear and convincing evidence. I am filing this letter and its evidence with the Appraisal Review Board ' +
+          'and delivering a copy to the chief appraiser; the dates are recorded at the end of this letter.'));
+    }
 
     var yr = s.year_built || '—';
     var eff = s.eff_year_built ? ' (effective ' + s.eff_year_built + ')' : '';
@@ -569,7 +593,14 @@
       p('Based on the evidence above, I respectfully request that the Appraisal Review Board reduce the appraised value of my ' +
         'property from ' + money(val) + ' to ' + money(op.requested) + '. Thank you for your time and consideration.'),
       { t: 'space', h: 18 }, p('Respectfully submitted,'), { t: 'space', h: 26 },
-      p('______________________________\n' + owner.name + '\n' + addr), { t: 'space', h: 14 },
+      p('______________________________\n' + owner.name + '\n' + addr), { t: 'space', h: 14 });
+    if (prior) {
+      blocks.push({ t: 'h2', text: 'Filing record' },
+        p('Filed with the Appraisal Review Board on: ________________   Method: ________________\n' +
+          'Delivered to the chief appraiser on: ________________   Method: ________________'),
+        { t: 'space', h: 10 });
+    }
+    blocks.push(
       { t: 'small', text: 'Data source: ' + cfg.cad_name + ', ' + cfg.tax_year + ' appraisal roll. Prepared with a free ' +
         'self-help tool; not legal or appraisal advice.' });
     return { opinion: op, address: addr, owner_name: owner.name, blocks: blocks };
