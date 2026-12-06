@@ -120,8 +120,18 @@ Done 2026-10-13:
 - Confidential records (§25.025) excluded from everything the app serves.
 - Deploy workflow to Cloudflare (Worker with static assets; needs Cloudflare
   secrets; see README).
+Done since: FAQ page, privacy page, optional Google sign-in that keeps
+"Last year's protest" on any device (Worker + D1, `worker/`).
 Remaining: property pages (`/tx/<county>/<address-slug>`), county guides,
-sitemap, analytics, ads, privacy page, Form 50-132 prefill.
+sitemap, ads, Form 50-132 prefill, deadline reminder emails (needs a domain
+that can send mail).
+
+### Phase 6 — More counties (AFTER public launch and the 2027 season)
+Agreed December 2026: launch with the four counties first, then expand.
+Survey, order and blockers are in `docs/county-expansion.md` (next eight
+counties would take coverage from ~23% to ~60% of Texans; most publish the
+same standard export Denton uses). Also there: per-unit tax rates for a
+"what this protest saves in dollars" figure.
 
 ## Known issues in current code
 - Bedrooms/baths, pools and other structures are not adjusted in the equity
