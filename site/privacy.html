@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | Texas Property Tax Protest Helper</title>
+<meta name="description" content="What the Texas Property Tax Protest Helper stores, and how to delete it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f6f2ea">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-house" viewBox="0 0 64 64"><path d="M8 30L32 9l24 21" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 25v29h36V25" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M27 54V39h10v15" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M44 17V9h6v13" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></symbol>
+</svg>
+<svg class="watermark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-house"/></svg>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap topbar">
+    <a class="brand" href="./"><svg width="28" height="28" aria-hidden="true"><use href="#i-house"/></svg><span>Texas Property Tax Protest Helper</span></a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span></button>
+    <nav class="nav" id="nav">
+      <a href="./#how">How it works</a>
+      <a href="./#why">Why it's free</a>
+      <a href="faq.html">FAQ</a>
+      <span class="deadline">File before <b>May 15</b> or 30 days after your notice</span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap faq-page privacy">
+  <p class="eyebrow">Privacy</p>
+  <h1>What we store</h1>
+  <p class="small">Last updated December 6, 2026.</p>
+
+  <section class="faq-group">
+    <h2>Without an account</h2>
+    <p>The search, comparison and protest letter all run in your browser. The name, conditions and repair estimates you type are not sent to us or anyone else.</p>
+    <p>Your answers in "Last year's protest" are saved in your browser's local storage, for that property, so they are there when you come back. They stay on your device until you clear this site's data in your browser.</p>
+  </section>
+
+  <section class="faq-group">
+    <h2>If you sign in with Google</h2>
+    <p>Signing in is optional. It keeps your "Last year's protest" answers on any device where you sign in.</p>
+    <p>When you sign in, Google sends us a signed message that identifies your Google account. From it we keep only:</p>
+    <ul>
+      <li>your Google account ID and email address, and</li>
+      <li>when you first signed in and when you last signed in.</li>
+    </ul>
+    <p>While you are signed in, we also keep the "Last year's protest" answers you save: the county, the property's account number, your answers and when you last changed them. Your name, conditions and repair estimates are never sent, signed in or not.</p>
+    <p>We set one cookie, which keeps you signed in for up to 30 days. It holds a random code, and we store only a scrambled (hashed) copy of that code. We use no other cookies.</p>
+    <p>Google's sign-in script loads only when you open the sign-in window. Google's own privacy policy covers what Google does when you use it.</p>
+  </section>
+
+  <section class="faq-group">
+    <h2>Who can see it</h2>
+    <p>Your account data is stored with Cloudflare, which hosts this site. We don't sell it, use it for advertising or share it with anyone else, and we don't send you email.</p>
+  </section>
+
+  <section class="faq-group">
+    <h2>Deleting it</h2>
+    <p>Signed in, open the account menu (your email address at the top of the home page) and choose <strong>Delete my account</strong>. That removes your account, your sign-in sessions and every answer saved to it, right away. <strong>Sign out</strong> ends your session on that device.</p>
+    <p>To remove answers saved in a browser, clear this site's data in that browser's settings.</p>
+  </section>
+
+  <section class="faq-group">
+    <h2>Visit counts</h2>
+    <p>We count visits with Cloudflare Web Analytics, which uses no cookies and does not track individual visitors.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>This is a free self-help tool. You file your own protest. Not legal or appraisal advice.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var header = document.getElementById('siteHeader'), burger = document.getElementById('burger'), nav = document.getElementById('nav');
+  function onScroll() { header.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, {passive: true}); onScroll();
+  burger.addEventListener('click', function () {
+    var open = burger.getAttribute('aria-expanded') !== 'true';
+    burger.setAttribute('aria-expanded', open); nav.classList.toggle('open', open);
+  });
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3881f586c0fa4b38a9a4416f28150328"}'></script>
+</body>
+</html>

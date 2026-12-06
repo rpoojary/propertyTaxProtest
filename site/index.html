@@ -30,6 +30,7 @@
       <a href="#how">How it works</a>
       <a href="#why">Why it's free</a>
       <a href="faq.html">FAQ</a>
+      <button class="acct-btn" id="acctBtn" type="button" hidden>Sign in</button>
       <span class="deadline">File before <b>May 15</b> or 30 days after your notice</span>
     </nav>
   </div>
@@ -39,7 +40,7 @@
   <div>
     <p class="eyebrow">Free for Texas homeowners</p>
     <h1>Is your home appraised <em>higher</em> than the homes next door?</h1>
-    <p class="lede">Look up your property, see how its appraisal compares with similar homes the same district valued, and download a protest letter built from the district's own numbers. Free, and nothing you type leaves your browser.</p>
+    <p class="lede">Look up your property, see how its appraisal compares with similar homes the same district valued, and download a protest letter built from the district's own numbers. Free, and nothing you type leaves your browser unless you sign in to save your answers.</p>
     <p class="season" id="seasonNote" hidden></p>
     <form class="finder" id="finder" autocomplete="off">
       <div class="finder-row">
@@ -110,7 +111,7 @@
         <div class="label">You file, with the evidence ready</div>
         <ul>
           <li>Free, with no share of your savings</li>
-          <li>No account; nothing you type leaves your browser</li>
+          <li>No account needed; nothing you type leaves your browser unless you sign in to save your answers</li>
           <li>See every comparable home and adjustment before you file</li>
           <li>No letter is offered when the numbers don't support one</li>
         </ul>
@@ -210,7 +211,7 @@
         <div><label for="hearingDate">Your hearing date, once you have it (optional)</label><input type="date" id="hearingDate"></div>
       </div>
       <p class="callout" id="priorInfo"></p>
-      <p class="small" style="margin:12px 0 0">Saved in this browser only, for this property. Nothing is sent anywhere.</p>
+      <p class="small" id="priorWhere" style="margin:12px 0 0">Saved in this browser only, for this property. Nothing is sent anywhere.</p>
     </section>
 
     <section class="panel" id="disclosureCard">
@@ -293,10 +294,31 @@
     <p id="dataSource">Data source: county appraisal district rolls.</p>
     <p>Values shown are <strong>appraised values</strong>, not sale prices; Texas does not publish sale prices.</p>
     <p>This is a free self-help tool. You file your own protest. Not legal or appraisal advice.</p>
-    <p>We count visits with Cloudflare Web Analytics, which uses no cookies and does not track individual visitors. Addresses, names and repair details you enter stay in your browser.</p>
+    <p>We count visits with Cloudflare Web Analytics, which uses no cookies and does not track individual visitors. Addresses, names and repair details you enter stay in your browser. <a href="privacy.html">Privacy</a></p>
   </div>
 </footer>
 
+<dialog class="acct-dialog" id="acctDialog" aria-labelledby="acctTitle">
+  <div id="acctOut">
+    <h2 id="acctTitle">Sign in</h2>
+    <p>Sign in to keep your "Last year's protest" answers on any device. Signing in is optional; everything else works without it.</p>
+    <p class="small">We store only your email address, your Google account ID, when you signed in, and the answers you save. Names, conditions and repair details you type stay in your browser. <a href="privacy.html">Privacy</a></p>
+    <div id="acctGoogle" class="acct-google"></div>
+  </div>
+  <div id="acctIn" hidden>
+    <h2>Your account</h2>
+    <p>Signed in as <strong id="acctWho"></strong>.</p>
+    <div class="acct-actions">
+      <button class="btn" id="acctSignOut" type="button">Sign out</button>
+      <button class="btn danger" id="acctDelete" type="button">Delete my account</button>
+    </div>
+    <p class="small">Deleting removes your account and every answer saved to it. <a href="privacy.html">Privacy</a></p>
+  </div>
+  <p class="small acct-msg" id="acctMsg" role="status"></p>
+  <button class="acct-close" id="acctClose" type="button" aria-label="Close">×</button>
+</dialog>
+
+<script src="js/account.js"></script>
 <script src="js/engine.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -653,6 +675,8 @@ function updateProtest() {
 // browser only (localStorage), per county and account, so it is still there next season.
 function priorKey() { return 'txprotest:prior:' + _county.id + ':' + window._prop.account; }
 function readPrior() {
+  const saved = window.Account && Account.prior(_county.id, window._prop.account);
+  if (saved) return saved;
   try { return JSON.parse(localStorage.getItem(priorKey()) || 'null') || {}; } catch (e) { return {}; }
 }
 function priorState() {
@@ -673,7 +697,9 @@ function loadPrior() {
 }
 function savePrior() {
   if (!window._prop) return;
-  try { localStorage.setItem(priorKey(), JSON.stringify(priorState())); } catch (e) { /* private mode: not saved */ }
+  const st = priorState();
+  try { localStorage.setItem(priorKey(), JSON.stringify(st)); } catch (e) { /* private mode: not saved */ }
+  if (window.Account) Account.savePrior(_county.id, window._prop.account, st);
   renderPrior();
 }
 // The order that applies to this letter: lowered in the year before the roll's tax year.
@@ -709,6 +735,19 @@ function renderPrior() {
   $('burdenStepText').innerHTML = order ? 'Because your value was lowered by order last year (Texas Tax Code §41.43(a-3)), file this letter and its evidence with the review board <strong>and</strong> deliver a copy to the chief appraiser ' +
     when + '. Fill in the filing record at the end of the letter.' : '';
 }
+// Where the answers are kept: this browser, or also the owner's account when signed in.
+function renderPriorWhere() {
+  const el = $('priorWhere'), A = window.Account;
+  if (A && A.user()) {
+    el.innerHTML = 'Saved to your account (' + esc(A.user().email) + ') and this browser, for this property.';
+  } else if (A && A.enabled()) {
+    el.innerHTML = 'Saved in this browser only, for this property. <a href="#" data-acct-open>Sign in with Google</a> to keep it on any device. <a href="privacy.html">Privacy</a>';
+    el.querySelector('[data-acct-open]').addEventListener('click', e => { e.preventDefault(); A.open(); });
+  } else {
+    el.textContent = 'Saved in this browser only, for this property. Nothing is sent anywhere.';
+  }
+}
+if (window.Account) Account.onChange(() => { renderPriorWhere(); if (window._prop) loadPrior(); });
 document.querySelectorAll('input[name=prior]').forEach(r => r.addEventListener('change', savePrior));
 ['priorYear', 'priorBy', 'hearingDate'].forEach(id => $(id).addEventListener('change', savePrior));
 $('priorValue').addEventListener('input', savePrior);
